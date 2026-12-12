@@ -36,6 +36,34 @@
     box-sizing: border-box;
     min-width: 0;
   }
+
+  /* Scrollbars: thin and dark everywhere, so they sit quietly on the dark panels. */
+  html,
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3a434f transparent;
+  }
+  *:hover {
+    scrollbar-color: #56616e transparent;
+  }
+  /* Safari and older Chromium, which don't read scrollbar-color. */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #3a434f;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #56616e;
+  }
   html,
   body {
     margin: 0;
@@ -858,6 +886,11 @@
     margin: 12px 0 12px;
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
+    /* The tabs swipe sideways on phones; a bar under them only adds noise. */
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
   }
   .tabs button {
     flex: none;
