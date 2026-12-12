@@ -1,6 +1,7 @@
 "use client"
 
 import type { RaceSummary } from "@/types/relap"
+import { isReady, UNAVAILABLE } from "@/utils/raceStatus"
 
 /**
  * Slide through a season's races. It's a native range input underneath, so arrow keys, Home/End and screen
@@ -53,7 +54,7 @@ export function SeasonScrubber({
           {races.map((r, i) => (
             <span
               key={r.round}
-              className={`tick ${r.available ? "ready" : ""} ${i === index ? "on" : ""}`}
+              className={`tick ${isReady(r) ? "ready" : ""} ${i === index ? "on" : ""}`}
               style={{ left: `${(i / last) * 100}%` }}
             />
           ))}
@@ -67,7 +68,7 @@ export function SeasonScrubber({
           step={1}
           value={index}
           aria-labelledby="scrub-label"
-          aria-valuetext={`Round ${current.round}, ${current.event_name}${current.available ? "" : ", not processed yet"}`}
+          aria-valuetext={`Round ${current.round}, ${current.event_name}${current.status === "ready" ? "" : `, ${UNAVAILABLE[current.status].label.toLowerCase()}`}`}
           onChange={(e) => onChange(Number(e.target.value))}
         />
       </div>

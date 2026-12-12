@@ -12,6 +12,7 @@ import type { RaceSummary, StintIn } from "@/types/relap"
 import { placeChange, shortDate } from "@/utils/format"
 import { makePlans } from "@/utils/plans"
 import { interruptions, interruptionText } from "@/utils/raceFacts"
+import { isReady, whyUnavailable } from "@/utils/raceStatus"
 import { teamColour } from "@/utils/teams"
 
 /**
@@ -21,7 +22,7 @@ import { teamColour } from "@/utils/teams"
 export function RacePreview({ race }: { race: RaceSummary }) {
   const settled = useDebounced(race, 250)
   const still = settled.season === race.season && settled.round === race.round
-  const detailQuery = useRace(settled.season, settled.round, settled.available)
+  const detailQuery = useRace(settled.season, settled.round, isReady(settled))
   const detail = still ? detailQuery.data : undefined
   const setStrategy = useStrategyStore((s) => s.set)
 
@@ -46,19 +47,14 @@ export function RacePreview({ race }: { race: RaceSummary }) {
   return (
     <section className="preview" aria-labelledby="pv-h">
       <p className="pv-k">
-        {race.is_demo
-          ? "Made-up race to try"
-          : [`Round ${race.round}`, race.location, shortDate(race.race_date)].filter(Boolean).join(" · ")}
+        {[`Round ${race.round}`, race.location, shortDate(race.race_date)].filter(Boolean).join(" · ")}
       </p>
       <h2 id="pv-h" className="pv-name">
         {race.event_name}
       </h2>
 
-      {!race.available ? (
-        <p className="muted">
-          This race isn&apos;t processed yet, so there&apos;s nothing to change. It opens up once the data step has run
-          for it.
-        </p>
+      {!isReady(race) ? (
+        <p className="muted">{whyUnavailable(race)} There&apos;s nothing to change until it&apos;s ready.</p>
       ) : (
         <>
           <dl className="facts">

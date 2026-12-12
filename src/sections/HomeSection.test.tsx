@@ -8,26 +8,29 @@ import sim from "@/utils/__fixtures__/demo-two-stop.json"
 
 import { HomeSection } from "./HomeSection"
 
-const race = (round: number, name: string, available = true) => ({
+const race = (round: number, name: string, status = "ready") => ({
   season: 2024,
   round,
   event_name: name,
   country: null,
   location: name.split(" ")[0],
   race_date: `2024-0${round}-10`,
-  is_demo: false,
-  available,
+  status,
   within_one: 19,
   drivers: 20,
 })
 
-const races = [race(1, "Bahrain Grand Prix"), race(2, "Saudi Arabian Grand Prix"), race(3, "Wet Grand Prix", false)]
+const races = [
+  race(1, "Bahrain Grand Prix"),
+  race(2, "Saudi Arabian Grand Prix"),
+  race(3, "Upcoming Grand Prix", "upcoming"),
+]
 const ok = (data: unknown) => ({ data, response: { status: 200 } })
 
-// A stand-in for the API: 2025 has no races yet, so the home screen should land on 2024.
+// A stand-in for the API: 2025 has no races ready yet, so the API points the home screen at 2024.
 const client = {
   GET: jest.fn(async (path: string, opts?: { params?: { query?: { season?: number } } }) => {
-    if (path === "/api/seasons") return ok({ seasons: [2025, 2024], demo: false, note: "" })
+    if (path === "/api/seasons") return ok({ seasons: [2025, 2024], default_season: 2024, note: "" })
     if (path === "/api/races") {
       const season = opts?.params?.query?.season
       return ok({ season, races: season === 2024 ? races : [], note: "" })
@@ -49,7 +52,7 @@ function setup() {
 }
 
 describe("HomeSection", () => {
-  it("skips empty seasons and previews the latest ready race", async () => {
+  it("opens on the default season and previews the latest ready race", async () => {
     setup()
     const slider = await screen.findByRole("slider")
     expect(slider).toHaveAttribute("aria-valuetext", "Round 2, Saudi Arabian Grand Prix")
@@ -59,11 +62,11 @@ describe("HomeSection", () => {
     expect(screen.getAllByText(/P11 · −6 places/).length).toBeGreaterThan(0)
   })
 
-  it("moves the preview with the scrubber and explains unprocessed races", async () => {
+  it("moves the preview with the scrubber and explains races that can't be opened", async () => {
     setup()
     await screen.findByRole("slider")
     fireEvent.click(screen.getByRole("button", { name: "Next race" }))
-    expect(screen.getByRole("heading", { level: 2, name: "Wet Grand Prix" })).toBeInTheDocument()
-    expect(screen.getByText(/isn't processed yet/)).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 2, name: "Upcoming Grand Prix" })).toBeInTheDocument()
+    expect(screen.getByText(/hasn't been raced yet/)).toBeInTheDocument()
   })
 })

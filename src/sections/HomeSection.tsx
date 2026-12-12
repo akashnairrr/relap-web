@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 
 import { Wordmark } from "@/components/brand/Wordmark"
 import { RacePreview } from "@/components/home/RacePreview"
@@ -11,8 +11,7 @@ import { useRaces, useSeasons } from "@/hooks/useRelapQueries"
 import { raceKey, useSavedStore } from "@/stores/savedStore"
 import type { RaceSummary } from "@/types/relap"
 import { shortDate } from "@/utils/format"
-
-const DEMO = 0
+import { isReady, UNAVAILABLE } from "@/utils/raceStatus"
 
 /**
  * Home: slide through a season to preview a race and start a what-if in one tap, pick up a saved one, or use
@@ -22,21 +21,18 @@ export function HomeSection() {
   const seasonsQuery = useSeasons()
   const seasons = seasonsQuery.data
   const [picked, setPicked] = useState<number | null>(null)
-  // Until someone picks a season, start on the newest one and step back past seasons with no races yet.
-  const [skip, setSkip] = useState(0)
-  const options = useMemo(() => [...(seasons?.seasons ?? []), ...(seasons?.demo ? [DEMO] : [])], [seasons])
-  const season = picked ?? options[Math.min(skip, Math.max(options.length - 1, 0))] ?? null
+  const options = seasons?.seasons ?? []
+  // Until someone picks a season, start on the newest one with a race ready.
+  const season = picked ?? seasons?.default_season ?? options[0] ?? null
   const racesQuery = useRaces(season)
   const races = racesQuery.data?.races
   const [query, setQuery] = useState("")
   const [sel, setSel] = useState<{ season: number; index: number } | null>(null)
   const saved = useSavedStore((s) => s.byRace)
 
-  if (picked === null && races && races.length === 0 && skip < options.length - 1) setSkip(skip + 1)
-
   const list = races ?? []
   // The scrubber starts on the latest race that's ready to play with.
-  const latestReady = list.reduce((best, r, i) => (r.available ? i : best), list.length - 1)
+  const latestReady = list.reduce((best, r, i) => (isReady(r) ? i : best), list.length - 1)
   const index = sel && sel.season === season ? Math.min(sel.index, list.length - 1) : latestReady
   const current = list[index]
   const select = (i: number) => season !== null && setSel({ season, index: i })
@@ -45,7 +41,7 @@ export function HomeSection() {
   const shown = list.filter(
     (r) => !q || [r.event_name, r.location, r.country].some((x) => x?.toLowerCase().includes(q))
   )
-  const ready = list.filter((r) => r.available).length
+  const ready = list.filter(isReady).length
   const error = seasonsQuery.error ?? racesQuery.error
 
   return (
@@ -67,7 +63,7 @@ export function HomeSection() {
             >
               {options.map((s) => (
                 <option key={s} value={s}>
-                  {s === DEMO ? "Demo race" : s}
+                  {s}
                 </option>
               ))}
             </select>
@@ -100,7 +96,7 @@ export function HomeSection() {
             <section className="panel" aria-labelledby="all-h">
               <div className="listhead">
                 <h2 id="all-h" className="section-title" style={{ margin: 0 }}>
-                  {season === DEMO ? "Demo race" : `All ${season} races`}
+                  {`All ${season} races`}
                 </h2>
                 <span className="small muted" aria-live="polite">
                   {q ? `${shown.length} of ${list.length}` : `${ready} of ${list.length} ready`}
@@ -140,7 +136,7 @@ export function HomeSection() {
   )
 }
 
-/** A ready race opens its what-if page. One that isn't processed moves the preview to it, which says why. */
+/** A ready race opens its what-if page. One that can't be opened moves the preview to it, which says why. */
 function RaceRow({
   race: r,
   saved,
@@ -155,17 +151,17 @@ function RaceRow({
   const body = (
     <>
       <span className="rd" aria-hidden="true">
-        {r.is_demo ? "D" : r.round}
+        {r.round}
       </span>
       <span className="nm">
-        {!r.is_demo && <span className="vh">Round {r.round}, </span>}
+        <span className="vh">Round {r.round}, </span>
         <b>
           {r.event_name}
           {saved > 0 && <span className="sv">{saved} saved</span>}
         </b>
         <span className="small muted">
-          {r.is_demo ? "A made-up race" : [r.location, shortDate(r.race_date)].filter(Boolean).join(" · ")}
-          {!r.available && " · Not processed yet"}
+          {[r.location, shortDate(r.race_date)].filter(Boolean).join(" · ")}
+          {r.status !== "ready" && ` · ${UNAVAILABLE[r.status].label}`}
         </span>
       </span>
       <span className="cv" aria-hidden="true">
@@ -175,7 +171,7 @@ function RaceRow({
   )
   return (
     <li>
-      {r.available ? (
+      {isReady(r) ? (
         <Link href={`/race/${r.season}/${r.round}`} className={`race-row ${current ? "on" : ""}`}>
           {body}
         </Link>

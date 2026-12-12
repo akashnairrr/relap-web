@@ -86,7 +86,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
     )
   }
 
-  const title = `${race.is_demo ? "" : `${race.season} `}${race.event_name}`
+  const title = `${race.season} ${race.event_name}`
   const changed = d ? !sameStrategy(stints, d.real_stints) : false
   const gained = result ? result.final.real_position - result.final.sim_position : 0
   const updating = sim.isFetching || stints !== settled
@@ -205,6 +205,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
                 totalLaps={race.total_laps}
                 compounds={race.compounds}
                 compoundsRun={d.compounds_run}
+                estimatedCompounds={race.estimated_compounds}
                 onBegin={begin}
                 onChange={setStints}
                 canUndo={history.length > 0}

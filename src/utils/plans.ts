@@ -13,7 +13,9 @@ const SOFT_ORDER = ["HYPERSOFT", "ULTRASOFT", "SUPERSOFT", "SOFT", "MEDIUM", "HA
 
 /** The softest dry compound on offer. */
 export function softest(compounds: string[]): string | undefined {
-  return [...compounds].sort((a, b) => SOFT_ORDER.indexOf(a) - SOFT_ORDER.indexOf(b))[0]
+  return compounds
+    .filter((c) => SOFT_ORDER.includes(c))
+    .sort((a, b) => SOFT_ORDER.indexOf(a) - SOFT_ORDER.indexOf(b))[0]
 }
 
 const key = (s: StintIn[]) => s.map((x) => `${x.compound}:${x.start_lap}-${x.end_lap}`).join("|")

@@ -4,7 +4,6 @@
   "event_name": "Demo Grand Prix",
   "circuit": "Demo Circuit",
   "total_laps": 52,
-  "is_demo": true,
   "compounds": ["SOFT", "MEDIUM", "HARD"],
   "drivers": [
     {

@@ -173,7 +173,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "race_not_processed" | "driver_not_in_race" | "invalid_strategy" | "validation_error" | "internal_error";
+        ErrorCode: "race_not_found" | "race_not_processed" | "driver_not_in_race" | "invalid_strategy" | "validation_error" | "internal_error";
         /** FinalOut */
         FinalOut: {
             /** Real Position */
@@ -293,10 +293,10 @@ export interface components {
             circuit: string;
             /** Total Laps */
             total_laps: number;
-            /** Is Demo */
-            is_demo: boolean;
             /** Compounds */
             compounds: string[];
+            /** Estimated Compounds */
+            estimated_compounds: string[];
             /** Drivers */
             drivers: components["schemas"]["DriverOut"][];
             model: components["schemas"]["ModelNumbersOut"];
@@ -328,10 +328,11 @@ export interface components {
             location: string | null;
             /** Race Date */
             race_date: string | null;
-            /** Is Demo */
-            is_demo: boolean;
-            /** Available */
-            available: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "upcoming" | "failed" | "not_loaded";
             /** Within One */
             within_one: number | null;
             /** Drivers */
@@ -341,8 +342,8 @@ export interface components {
         SeasonsOut: {
             /** Seasons */
             seasons: number[];
-            /** Demo */
-            demo: boolean;
+            /** Default Season */
+            default_season: number | null;
             /** Note */
             note: string;
         };
