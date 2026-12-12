@@ -116,6 +116,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
               stints,
               simPosition: result.final.sim_position,
               realPosition: result.final.real_position,
+              raceName: title,
             })
           }
         >

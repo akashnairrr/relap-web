@@ -1,0 +1,62 @@
+{
+  "season": 0,
+  "round": 1,
+  "event_name": "Demo Grand Prix",
+  "circuit": "Demo Circuit",
+  "total_laps": 52,
+  "is_demo": true,
+  "compounds": ["SOFT", "MEDIUM", "HARD"],
+  "drivers": [
+    {
+      "code": "ARL",
+      "name": "Ana Arlington",
+      "team": "Vector",
+      "grid": 1,
+      "official_position": 1,
+      "status": "Finished",
+      "laps": 52,
+      "real_stints": [
+        { "compound": "SOFT", "start_lap": 1, "end_lap": 17, "start_age": 2 },
+        { "compound": "HARD", "start_lap": 18, "end_lap": 52, "start_age": 1 }
+      ],
+      "compounds_run": ["HARD", "SOFT"]
+    },
+    {
+      "code": "BEC",
+      "name": "Tomas Becker",
+      "team": "Vector",
+      "grid": 2,
+      "official_position": 2,
+      "status": "Finished",
+      "laps": 52,
+      "real_stints": [
+        { "compound": "MEDIUM", "start_lap": 1, "end_lap": 23, "start_age": 2 },
+        { "compound": "HARD", "start_lap": 24, "end_lap": 52, "start_age": 1 }
+      ],
+      "compounds_run": ["HARD", "MEDIUM"]
+    },
+    {
+      "code": "DUV",
+      "name": "Mia Duval",
+      "team": "Orbit",
+      "grid": 4,
+      "official_position": 3,
+      "status": "Finished",
+      "laps": 52,
+      "real_stints": [
+        { "compound": "MEDIUM", "start_lap": 1, "end_lap": 30, "start_age": 2 },
+        { "compound": "HARD", "start_lap": 31, "end_lap": 52, "start_age": 1 }
+      ],
+      "compounds_run": ["HARD", "MEDIUM"]
+    }
+  ],
+  "model": {
+    "pit_loss": 22.0,
+    "sc_pit_factor": 0.31,
+    "overtake_threshold": 0.8,
+    "deg_per_lap": { "HARD": 0.038, "SOFT": 0.1, "MEDIUM": 0.058 },
+    "compound_offset": { "HARD": 0.516, "SOFT": -0.493, "MEDIUM": 0.0 },
+    "clean_lap_error": 0.159
+  },
+  "quality": {}
+}

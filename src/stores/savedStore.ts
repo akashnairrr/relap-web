@@ -10,6 +10,8 @@ export type SavedWhatIf = {
   stints: StintIn[]
   simPosition: number
   realPosition: number
+  /** The race's name, for listing saves on the home screen. Older saves don't have it. */
+  raceName?: string
   savedAt: string
 }
 

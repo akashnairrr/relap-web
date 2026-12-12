@@ -23,10 +23,11 @@ export function useRaces(season: number | null) {
   })
 }
 
-export function useRace(season: number, round: number) {
+export function useRace(season: number, round: number, enabled = true) {
   const api = useApiClient()
   return useQuery({
     queryKey: ["race", season, round],
+    enabled,
     queryFn: async () =>
       unwrap(await api.GET("/api/races/{season}/{rnd}", { params: { path: { season, rnd: round } } })),
   })

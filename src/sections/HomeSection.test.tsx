@@ -1,0 +1,69 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { fireEvent, render, screen } from "@testing-library/react"
+
+import demoRace from "@/components/home/__fixtures__/demo-race.json"
+import { ApiClientProvider } from "@/contexts/ApiClientProvider"
+import type { ApiClient } from "@/lib/apiClient"
+import sim from "@/utils/__fixtures__/demo-two-stop.json"
+
+import { HomeSection } from "./HomeSection"
+
+const race = (round: number, name: string, available = true) => ({
+  season: 2024,
+  round,
+  event_name: name,
+  country: null,
+  location: name.split(" ")[0],
+  race_date: `2024-0${round}-10`,
+  is_demo: false,
+  available,
+  within_one: 19,
+  drivers: 20,
+})
+
+const races = [race(1, "Bahrain Grand Prix"), race(2, "Saudi Arabian Grand Prix"), race(3, "Wet Grand Prix", false)]
+const ok = (data: unknown) => ({ data, response: { status: 200 } })
+
+// A stand-in for the API: 2025 has no races yet, so the home screen should land on 2024.
+const client = {
+  GET: jest.fn(async (path: string, opts?: { params?: { query?: { season?: number } } }) => {
+    if (path === "/api/seasons") return ok({ seasons: [2025, 2024], demo: false, note: "" })
+    if (path === "/api/races") {
+      const season = opts?.params?.query?.season
+      return ok({ season, races: season === 2024 ? races : [], note: "" })
+    }
+    return ok({ ...demoRace, season: 2024, round: 2 })
+  }),
+  POST: jest.fn(async () => ok(sim)),
+} as unknown as ApiClient
+
+function setup() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={qc}>
+      <ApiClientProvider client={client}>
+        <HomeSection />
+      </ApiClientProvider>
+    </QueryClientProvider>
+  )
+}
+
+describe("HomeSection", () => {
+  it("skips empty seasons and previews the latest ready race", async () => {
+    setup()
+    const slider = await screen.findByRole("slider")
+    expect(slider).toHaveAttribute("aria-valuetext", "Round 2, Saudi Arabian Grand Prix")
+    expect(await screen.findByText("Ana Arlington")).toBeInTheDocument()
+    expect(await screen.findByText("1 safety car")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: /What if Ana had/ })).toBeInTheDocument()
+    expect(screen.getAllByText(/P11 · −6 places/).length).toBeGreaterThan(0)
+  })
+
+  it("moves the preview with the scrubber and explains unprocessed races", async () => {
+    setup()
+    await screen.findByRole("slider")
+    fireEvent.click(screen.getByRole("button", { name: "Next race" }))
+    expect(screen.getByRole("heading", { level: 2, name: "Wet Grand Prix" })).toBeInTheDocument()
+    expect(screen.getByText(/isn't processed yet/)).toBeInTheDocument()
+  })
+})
