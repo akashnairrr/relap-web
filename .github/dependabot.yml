@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 7
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      patch:
+        update-types: [patch]
+      minor:
+        update-types: [minor]
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
+      # Lint tools are bumped by hand, together with their config
+      - dependency-name: eslint
+      - dependency-name: eslint-config-next
+      - dependency-name: typescript-eslint
+      - dependency-name: prettier
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

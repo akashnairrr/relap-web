@@ -1,0 +1,9 @@
+# pnpm settings for this single-package repo.
+
+# Wait a day before installing a newly published version (supply-chain delay).
+minimumReleaseAge: 1440
+
+# Only these packages may run install scripts.
+onlyBuiltDependencies:
+  - sharp
+  - unrs-resolver

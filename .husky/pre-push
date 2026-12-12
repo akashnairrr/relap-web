@@ -1,0 +1,6 @@
+pnpm check-types
+base=$(git merge-base HEAD origin/main 2>/dev/null || echo HEAD~1)
+changed=$(git diff --name-only --diff-filter=ACMR "$base" HEAD -- 'src/**/*.ts' 'src/**/*.tsx')
+if [ -n "$changed" ]; then
+  pnpm exec jest --findRelatedTests --passWithNoTests $changed
+fi

@@ -1,16 +1,25 @@
 # ReLap: website (private)
 
-Next.js site for ReLap, the F1 strategy what-if simulator. It talks to the FastAPI backend in `relap-api`; the browser calls `/api/...` on this site and Next forwards it to the backend.
+Next.js site for ReLap, the F1 strategy what-if simulator. It talks to the FastAPI backend in `relap-api`: the browser calls `/api/...` on this site and Next forwards it to the backend.
 
 ## Run it
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env.local      # Windows: copy .env.example .env.local
-npm run dev                     # http://localhost:3000
+pnpm dev                        # http://localhost:3000
 ```
 
-`API_URL` in `.env.local` is where the backend runs (default `http://localhost:8000`). Start the backend first; set `SHOW_DEMO=1` there to see the made-up demo race.
+`API_URL` in `.env.local` is where the backend runs (default `http://localhost:8000`). Start the backend first; set `SHOW_DEMO=true` there to see the made-up demo race.
+
+## Checks
+
+```bash
+pnpm check-types && pnpm lint && pnpm prettier && pnpm test
+pnpm e2e:smoke                  # needs the backend running with the demo race
+```
+
+Husky runs lint-staged on commit and type checks plus related tests on push. CI runs types, lint, Jest and a build.
 
 ## Pages
 
