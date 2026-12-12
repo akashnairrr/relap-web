@@ -17,3 +17,19 @@ export function compoundColour(compound: string | null | undefined): string {
 export function titleCase(s: string): string {
   return s.charAt(0) + s.slice(1).toLowerCase()
 }
+
+const LIGHT_TEXT = new Set(["SOFT", "SUPERSOFT", "ULTRASOFT"])
+
+/** Text colour that reads on a compound's colour. */
+export function compoundText(compound: string | null | undefined): string {
+  return compound && LIGHT_TEXT.has(compound) ? "#fff" : "#111"
+}
+
+/** The one-letter tyre mark, as printed on the sidewall. */
+export function compoundLetter(compound: string): string {
+  if (compound === "SUPERSOFT") return "SS"
+  if (compound === "ULTRASOFT") return "US"
+  if (compound === "HYPERSOFT") return "HS"
+  if (compound === "SUPERHARD") return "SH"
+  return compound.charAt(0)
+}

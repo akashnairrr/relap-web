@@ -1,6 +1,6 @@
 "use client"
 
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query"
 
 import { useApiClient } from "@/contexts/ApiClientProvider"
 import { unwrap } from "@/lib/apiClient"
@@ -32,15 +32,50 @@ export function useRace(season: number, round: number) {
   })
 }
 
-export function useSimulation(season: number, round: number) {
+const simKey = (season: number, round: number, driver: string, stints: StintIn[]) => [
+  "simulate",
+  season,
+  round,
+  driver,
+  stints.map((s) => `${s.compound}:${s.start_lap}-${s.end_lap}`).join("|"),
+]
+
+/**
+ * Runs the what-if for the current strategy. It re-runs whenever the strategy changes and keeps showing the
+ * last result while the next one loads, so dragging a stop doesn't flash the page.
+ */
+export function useSimulation(season: number, round: number, driver: string, stints: StintIn[]) {
   const api = useApiClient()
-  return useMutation({
-    mutationFn: async ({ driver, stints }: { driver: string; stints: StintIn[] }) =>
+  return useQuery({
+    queryKey: simKey(season, round, driver, stints),
+    enabled: driver !== "" && stints.length > 0,
+    placeholderData: keepPreviousData,
+    retry: false,
+    queryFn: async () =>
       unwrap(
         await api.POST("/api/races/{season}/{rnd}/simulate", {
           params: { path: { season, rnd: round } },
           body: { driver, stints },
         })
       ),
+  })
+}
+
+/** Runs several strategies at once, for the plan cards that show their result before you pick one. */
+export function useSimulations(season: number, round: number, driver: string, strategies: StintIn[][]) {
+  const api = useApiClient()
+  return useQueries({
+    queries: strategies.map((stints) => ({
+      queryKey: simKey(season, round, driver, stints),
+      enabled: driver !== "",
+      retry: false,
+      queryFn: async () =>
+        unwrap(
+          await api.POST("/api/races/{season}/{rnd}/simulate", {
+            params: { path: { season, rnd: round } },
+            body: { driver, stints },
+          })
+        ),
+    })),
   })
 }
