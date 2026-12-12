@@ -32,10 +32,12 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
   const fallback = useMemo(
     () =>
       race &&
-      (race.drivers.find((x) => x.official_position === 1) ?? race.drivers.find((x) => x.laps > 10) ?? race.drivers[0]),
+      (race.drivers.find((x) => x.official_position === 1 && x.can_change) ??
+        race.drivers.find((x) => x.laps > 10) ??
+        race.drivers.find((x) => x.can_change)),
     [race]
   )
-  const active = store.race === key && race?.drivers.some((x) => x.code === store.driver)
+  const active = store.race === key && race?.drivers.some((x) => x.code === store.driver && x.can_change)
   const driver = active ? store.driver : (fallback?.code ?? "")
   const d = useMemo(() => race?.drivers.find((x) => x.code === driver), [race, driver])
   const fallbackStints = useMemo(() => (fallback ? fallback.real_stints.map(toStintIn) : []), [fallback])
@@ -44,7 +46,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
 
   const choose = (code: string) => {
     const next = race?.drivers.find((x) => x.code === code)
-    if (!next) return
+    if (!next?.can_change) return
     store.set(key, next.code, next.real_stints.map(toStintIn))
     setHistory([])
   }

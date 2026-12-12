@@ -142,6 +142,11 @@ export interface components {
             real_stints: components["schemas"]["StintOut"][];
             /** Compounds Run */
             compounds_run: string[];
+            /**
+             * Can Change
+             * @default true
+             */
+            can_change: boolean;
         };
         /** EffectsOut */
         EffectsOut: {

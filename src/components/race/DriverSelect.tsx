@@ -1,7 +1,8 @@
 import type { Driver } from "@/types/relap"
 import { teamColour } from "@/utils/teams"
 
-/** The phone's own picker, labelled, with the team colour beside the name. */
+/** The phone's own picker, labelled, with the team colour beside the name.
+ * Drivers with no laps (usually they didn't start) are listed greyed out with the reason, since there's nothing to change. */
 export function DriverSelect({
   drivers,
   value,
@@ -14,7 +15,9 @@ export function DriverSelect({
   onChange: (code: string) => void
 }) {
   const current = drivers.find((d) => d.code === value)
-  const sorted = [...drivers].sort((a, b) => (a.official_position ?? 99) - (b.official_position ?? 99))
+  const sorted = [...drivers].sort(
+    (a, b) => Number(b.can_change) - Number(a.can_change) || (a.official_position ?? 99) - (b.official_position ?? 99)
+  )
   return (
     <label className="field">
       <span>Driver</span>
@@ -22,9 +25,13 @@ export function DriverSelect({
         <span className="team-dot" aria-hidden="true" style={{ background: teamColour(current?.team ?? "") }} />
         <select value={value} onChange={(e) => onChange(e.target.value)}>
           {sorted.map((d) => (
-            <option key={d.code} value={d.code}>
+            <option key={d.code} value={d.code} disabled={!d.can_change}>
               {d.name} · {d.team} ·{" "}
-              {d.laps < totalLaps - 3 || !d.official_position ? d.status : `finished P${d.official_position}`}
+              {!d.can_change
+                ? `${d.status}, no laps to change`
+                : d.laps < totalLaps - 3 || !d.official_position
+                  ? d.status
+                  : `finished P${d.official_position}`}
             </option>
           ))}
         </select>
