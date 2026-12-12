@@ -1,6 +1,6 @@
-# Strategy what-if simulator: website (private)
+# ReLap: website (private)
 
-Next.js site for the strategy what-if simulator. It talks to the FastAPI backend in `f1-strategy-simulator`; the browser calls `/api/...` on this site and Next forwards it to the backend.
+Next.js site for ReLap, the F1 strategy what-if simulator. It talks to the FastAPI backend in `relap-api`; the browser calls `/api/...` on this site and Next forwards it to the backend.
 
 ## Run it
 

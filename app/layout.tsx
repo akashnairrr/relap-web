@@ -3,7 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Strategy What-If",
+  title: "ReLap",
   description: "Re-run a past race with a different tyre strategy.",
 };
 
@@ -13,7 +13,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="top">
           <div className="inner">
-            <Link href="/" className="brand">Strategy <span>What-If</span></Link>
+            <Link href="/" className="brand">Re<span>Lap</span></Link>
             <span className="tag">Change one call, re-run the race</span>
           </div>
         </header>
