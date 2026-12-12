@@ -6,6 +6,13 @@ export const COMPOUND_COLOURS: Record<string, string> = {
   MEDIUM: "#f5c518",
   HARD: "#e9e9e9",
   SUPERHARD: "#ff8c1a",
+  INTERMEDIATE: "#43b02a",
+  WET: "#0067ad",
+}
+
+/** Intermediates and full wets: running one lifts the two-compound rule. */
+export function isWet(compound: string | null | undefined): boolean {
+  return compound === "INTERMEDIATE" || compound === "WET"
 }
 
 const UNKNOWN_COLOUR = "#8a8f98"
@@ -18,7 +25,7 @@ export function titleCase(s: string): string {
   return s.charAt(0) + s.slice(1).toLowerCase()
 }
 
-const LIGHT_TEXT = new Set(["SOFT", "SUPERSOFT", "ULTRASOFT"])
+const LIGHT_TEXT = new Set(["SOFT", "SUPERSOFT", "ULTRASOFT", "WET"])
 
 /** Text colour that reads on a compound's colour. */
 export function compoundText(compound: string | null | undefined): string {

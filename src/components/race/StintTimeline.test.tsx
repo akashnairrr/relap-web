@@ -17,6 +17,7 @@ function setup(over: Partial<Parameters<typeof StintTimeline>[0]> = {}) {
       totalLaps={52}
       compounds={["SOFT", "MEDIUM", "HARD"]}
       compoundsRun={["MEDIUM", "HARD"]}
+      estimatedCompounds={[]}
       onBegin={onBegin}
       onChange={onChange}
       onUndo={jest.fn()}
@@ -68,6 +69,22 @@ describe("StintTimeline", () => {
     expect(screen.getByRole("button", { name: /Soft/ })).toHaveTextContent("from other cars")
   })
 
+  it("marks tyres nobody ran as estimated", () => {
+    setup({ estimatedCompounds: ["SOFT"] })
+    expect(screen.getByRole("button", { name: /Soft/ })).toHaveTextContent("estimated")
+  })
+
+  it("drops the two-tyre warning once wet-weather tyres are on", () => {
+    setup({
+      compounds: ["MEDIUM", "INTERMEDIATE"],
+      stints: [
+        { compound: "INTERMEDIATE", start_lap: 1, end_lap: 20 },
+        { compound: "INTERMEDIATE", start_lap: 21, end_lap: 52 },
+      ],
+    })
+    expect(screen.queryByText(/two different dry tyres/)).toBeNull()
+  })
+
   it("warns when a dry race uses one tyre type", () => {
     setup({
       stints: [
@@ -75,7 +92,7 @@ describe("StintTimeline", () => {
         { compound: "HARD", start_lap: 21, end_lap: 52 },
       ],
     })
-    expect(screen.getByText(/two different tyre types/)).toBeInTheDocument()
+    expect(screen.getByText(/two different dry tyres/)).toBeInTheDocument()
   })
 
   it("adds a stop", () => {

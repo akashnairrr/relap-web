@@ -3,7 +3,7 @@
 import { useRef, useState } from "react"
 
 import type { StintIn } from "@/types/relap"
-import { compoundColour, compoundLetter, compoundText, titleCase } from "@/utils/compounds"
+import { compoundColour, compoundLetter, compoundText, isWet, titleCase } from "@/utils/compounds"
 import { addStop, removeStop, setCompound, setPitLap } from "@/utils/strategy"
 
 import { StintBar } from "./StintBar"
@@ -15,6 +15,8 @@ type Props = {
   totalLaps: number
   compounds: string[]
   compoundsRun: string[]
+  /** Compounds nobody ran in this race: their pace and wear are estimated. */
+  estimatedCompounds: string[]
   /** Called before a change starts (a drag, a key press, a button), so the page can keep an undo step. */
   onBegin: () => void
   onChange: (stints: StintIn[]) => void
@@ -31,7 +33,7 @@ const MAX_STINTS = 5
  * the arrow keys or a screen reader: every drag has a button or key that does the same thing.
  */
 export function StintTimeline(props: Props) {
-  const { stints, realStints, totalLaps, compounds, compoundsRun, onBegin, onChange } = props
+  const { stints, realStints, totalLaps, compounds, compoundsRun, estimatedCompounds, onBegin, onChange } = props
   const [sel, setSel] = useState(0) // 0 = starting tyres, i = stop i (the end of stint i - 1)
   const lane = useRef<HTMLDivElement>(null)
   const dragging = useRef<number | null>(null)
@@ -77,7 +79,8 @@ export function StintTimeline(props: Props) {
   const pitLap = cur > 0 ? stints[cur - 1]?.end_lap : undefined
   const { lo, hi } = cur > 0 ? range(cur) : { lo: 0, hi: 0 }
   const kinds = new Set(stints.map((s) => s.compound)).size
-  const dryRace = compounds.length > 1
+  // Running wet-weather tyres lifts the two-compound rule.
+  const needsTwo = !stints.some((s) => isWet(s.compound))
 
   return (
     <div>
@@ -208,11 +211,17 @@ export function StintTimeline(props: Props) {
               }}
             >
               {compoundLetter(c)} · {titleCase(c)}
-              {!compoundsRun.includes(c) && <small>from other cars</small>}
+              {estimatedCompounds.includes(c) ? (
+                <small>estimated</small>
+              ) : (
+                !compoundsRun.includes(c) && <small>from other cars</small>
+              )}
             </button>
           ))}
         </div>
-        {dryRace && kinds < 2 && <p className="warn">The rules need two different tyre types in a dry race.</p>}
+        {needsTwo && kinds < 2 && (
+          <p className="warn">Without wet-weather tyres, the rules need two different dry tyres.</p>
+        )}
 
         <div className="actions">
           <button

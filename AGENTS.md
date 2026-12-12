@@ -7,7 +7,7 @@ Next.js 16 (App Router) site for ReLap, an F1 tyre and pit strategy what-if simu
 - `pnpm install` (CI uses `--frozen-lockfile`)
 - `pnpm dev`: site on :3000 (backend on :8000, see `.env.example`)
 - `pnpm check-types`, `pnpm lint`, `pnpm prettier`, `pnpm format`
-- `pnpm test` (Jest), `pnpm e2e:smoke` (Playwright, needs the backend with the demo race)
+- `pnpm test` (Jest), `pnpm e2e:smoke` (Playwright, needs the backend with a race loaded)
 - `pnpm make-ts-schema:relap`: regenerate `src/types/api_relap.d.ts` from the running backend's OpenAPI
 
 ## Layout
@@ -26,3 +26,21 @@ Next.js 16 (App Router) site for ReLap, an F1 tyre and pit strategy what-if simu
 - No `eslint-disable` or `@ts-ignore` to get green: fix the code.
 - API shapes come from the generated types, not hand-written interfaces.
 - Tailwind is loaded for theme and utilities only (no preflight), so existing CSS keeps its look.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

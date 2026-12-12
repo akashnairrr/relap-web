@@ -44,5 +44,6 @@ describe("softest", () => {
   it("picks the softest compound on offer", () => {
     expect(softest(["HARD", "MEDIUM", "SOFT"])).toBe("SOFT")
     expect(softest(["HARD", "MEDIUM"])).toBe("MEDIUM")
+    expect(softest(["MEDIUM", "INTERMEDIATE", "WET"])).toBe("MEDIUM")
   })
 })
