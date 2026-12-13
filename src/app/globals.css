@@ -695,6 +695,32 @@
     display: grid;
     gap: 6px;
   }
+  /* On wide screens the race list ends level with the left column and scrolls inside its box. Size
+     containment keeps the box from making the row taller; it still asks for at least 360px, so a short
+     left column never leaves a tiny list. */
+  @media (min-width: 960px) {
+    .stack.home-side {
+      display: flex;
+      flex-direction: column;
+      align-self: stretch;
+    }
+    .all-races {
+      flex: 1 0 auto;
+      contain: size;
+      contain-intrinsic-block-size: 360px;
+      display: flex;
+      flex-direction: column;
+    }
+    .all-races .races-scroll {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      /* Room for the 3px focus ring and its 2px offset, which the scroll box would otherwise clip. */
+      padding: 5px;
+      margin: -5px;
+    }
+  }
   .race-row {
     display: flex;
     align-items: center;

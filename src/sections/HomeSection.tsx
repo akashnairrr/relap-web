@@ -99,11 +99,11 @@ export function HomeSection() {
           {current && <RacePreview race={current} />}
         </div>
 
-        <div className="stack">
+        <div className="stack home-side">
           <SavedWhatIfs />
 
           {races && races.length > 0 && (
-            <Paper component="section" className="panel" aria-labelledby="all-h">
+            <Paper component="section" className="panel all-races" aria-labelledby="all-h">
               <div className="listhead">
                 <h2 id="all-h" className="section-title" style={{ margin: 0 }}>
                   {`All ${season} races`}
@@ -125,17 +125,19 @@ export function HomeSection() {
                 </label>
               )}
               {shown.length === 0 && <p className="muted">No race matches “{query}”.</p>}
-              <ul className="races">
-                {shown.map((r) => (
-                  <RaceRow
-                    key={`${r.season}-${r.round}`}
-                    race={r}
-                    saved={saved[raceKey(r.season, r.round)]?.length ?? 0}
-                    current={r === current}
-                    onPreview={() => select(list.indexOf(r))}
-                  />
-                ))}
-              </ul>
+              <div className="races-scroll">
+                <ul className="races">
+                  {shown.map((r) => (
+                    <RaceRow
+                      key={`${r.season}-${r.round}`}
+                      race={r}
+                      saved={saved[raceKey(r.season, r.round)]?.length ?? 0}
+                      current={r === current}
+                      onPreview={() => select(list.indexOf(r))}
+                    />
+                  ))}
+                </ul>
+              </div>
             </Paper>
           )}
 
