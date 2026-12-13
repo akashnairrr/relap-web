@@ -1367,3 +1367,190 @@
     }
   }
 }
+
+/* Motion. Page changes slide the content while the header stays put; things that load or change in a page fade
+   in instead of popping. Kept short so nothing waits on an animation. With reduced motion on, nothing moves:
+   the same changes are plain, quick fades. */
+@layer base {
+  :root {
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --t-fast: 150ms;
+    --t-enter: 220ms;
+    --t-move: 320ms;
+    --rise: 6px;
+    --slide: 40px;
+    --pop-from: 0.92;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --rise: 0px;
+      --slide: 0px;
+      --pop-from: 1;
+      --t-move: var(--t-fast);
+    }
+  }
+
+  @keyframes relap-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes relap-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes relap-rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--rise);
+    }
+  }
+  @keyframes relap-pop {
+    from {
+      opacity: 0;
+      scale: var(--pop-from);
+    }
+  }
+  @keyframes relap-slide-in {
+    from {
+      translate: calc(var(--slide) * var(--dir, 1)) 0;
+    }
+  }
+  @keyframes relap-slide-out {
+    to {
+      translate: calc(var(--slide) * var(--dir, 1)) 0;
+    }
+  }
+
+  /* Content that replaces a loading placeholder, or a list that changes as a whole. */
+  .reveal {
+    animation: relap-rise var(--t-enter) var(--ease-out) backwards;
+  }
+  .fade-in {
+    animation: relap-fade-in var(--t-enter) var(--ease-out) backwards;
+  }
+  /* A number that changes (your finish) swaps in with a small lift. */
+  .pop {
+    display: inline-block;
+    animation: relap-pop 260ms var(--ease-out) backwards;
+  }
+  /* Small things that turn up on their own: results on plan cards, notices, saved what-ifs, list rows. */
+  .chip,
+  .notice,
+  .saved-item,
+  .recent > li {
+    animation: relap-fade-in var(--t-enter) var(--ease-out) backwards;
+  }
+  .races > li,
+  .moment {
+    animation: relap-fade-in var(--t-fast) ease-out backwards;
+  }
+  .moment[aria-expanded="true"] .why {
+    animation: relap-rise var(--t-enter) var(--ease-out) backwards;
+  }
+
+  /* While a changed plan is being worked out, the old result dims a little instead of jumping when the new one
+     lands. */
+  .side .panel,
+  .result .num {
+    transition: opacity var(--t-enter) ease;
+  }
+  .side[data-updating] .panel {
+    opacity: 0.7;
+  }
+
+  /* Hover, selection and press change smoothly. */
+  .btn,
+  .barbtn,
+  .race-row,
+  .plan,
+  .try,
+  .recent-item,
+  .moment,
+  .tabs button,
+  .seg button,
+  .tyres button,
+  .saved-item button,
+  .version-chip {
+    transition:
+      background-color var(--t-fast) ease,
+      border-color var(--t-fast) ease,
+      color var(--t-fast) ease,
+      opacity var(--t-fast) ease,
+      transform var(--t-fast) ease,
+      scale var(--t-fast) ease;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn:active:not(:disabled),
+    .barbtn:active:not(:disabled),
+    .plan:active,
+    .try:not(.off):active,
+    .race-row:active,
+    .recent-item:active,
+    .moment:active,
+    .saved-item button:active {
+      scale: 0.98;
+    }
+  }
+
+  /* The header is the one thing that stays put while pages change. */
+  .appbar {
+    view-transition-name: site-header;
+  }
+}
+
+/* Page changes, drawn by the browser's view transitions (React's <ViewTransition>, see PageTransition.tsx).
+   Outside the layers so nothing above can switch them off. Browsers without view transitions swap pages as before. */
+::view-transition {
+  /* Taps during a change reach the page underneath instead of being lost. */
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--t-fast);
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  animation: relap-fade-out var(--t-fast) ease both;
+}
+::view-transition-new(site-header) {
+  animation: relap-fade-in var(--t-fast) ease both;
+}
+
+/* Going deeper: the old page leaves to the left and the new one comes in from the right. Going back: the reverse. */
+::view-transition-old(.nav-forward) {
+  --dir: -1;
+}
+::view-transition-new(.nav-forward) {
+  --dir: 1;
+}
+::view-transition-old(.nav-back) {
+  --dir: 1;
+}
+::view-transition-new(.nav-back) {
+  --dir: -1;
+}
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    relap-fade-out var(--t-fast) ease-in both,
+    relap-slide-out var(--t-move) var(--ease-out) both;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    relap-fade-in var(--t-enter) ease-out 80ms both,
+    relap-slide-in var(--t-move) var(--ease-out) both;
+}
+
+/* Any other page change, and a page's content replacing its loading placeholder, is a quick crossfade. */
+::view-transition-old(.page-fade) {
+  animation: relap-fade-out var(--t-fast) ease-in both;
+}
+::view-transition-new(.page-fade) {
+  animation: relap-fade-in var(--t-enter) ease-out 60ms both;
+}
