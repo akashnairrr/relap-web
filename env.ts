@@ -10,9 +10,13 @@ export const env = createEnv({
     API_PROXY_SECRET: z.string().min(32).optional(),
   },
   client: {},
+  shared: {
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  },
   runtimeEnv: {
     API_URL: process.env.API_URL,
     API_PROXY_SECRET: process.env.API_PROXY_SECRET,
+    NODE_ENV: process.env.NODE_ENV,
   },
   emptyStringAsUndefined: true,
 })
