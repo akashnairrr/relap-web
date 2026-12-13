@@ -111,6 +111,15 @@
     color: var(--muted);
     font-size: 0.8125rem;
     line-height: 1.5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .site-footer p {
+    margin: 0;
+    flex: 1 1 280px;
   }
   h1,
   h2,
@@ -267,6 +276,81 @@
   }
   .up {
     color: var(--good);
+  }
+  /* The version in the footer: a small chip that opens the changelog, with room for a thumb. */
+  .version-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 12px;
+    color: var(--muted);
+    font-family: var(--display);
+    letter-spacing: 0.02em;
+  }
+  .version-chip:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .chip.latest {
+    color: var(--accent);
+    border-color: #1f5f58;
+  }
+
+  /* Changelog */
+  .changelog {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .releases {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .release-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    margin-bottom: 8px;
+  }
+  .release-head h2 {
+    margin: 0;
+    font-size: 28px;
+  }
+  .release-head time {
+    margin-left: auto;
+  }
+  .release-note {
+    margin: 0 0 12px;
+  }
+  .release-group + .release-group {
+    margin-top: 14px;
+  }
+  .release-group h3 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .release-group ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .release-group li {
+    margin: 4px 0;
+  }
+  .release-group li::marker {
+    color: var(--muted);
+  }
+  .release code {
+    font-size: 0.9em;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
   }
   .down {
     color: var(--bad);
