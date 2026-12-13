@@ -4,6 +4,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter"
 import type { Metadata, Viewport } from "next"
 import { Barlow, Barlow_Condensed } from "next/font/google"
 
+import { VersionChip } from "@/components/brand/VersionChip"
 import { Providers } from "@/contexts/Providers"
 
 const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-body" })
@@ -28,8 +29,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Providers>
             <main>{children}</main>
             <footer className="site-footer">
-              ReLap is an unofficial fan project and is not associated with the Formula 1 companies. Race data via
-              FastF1.
+              <p>
+                ReLap is an unofficial fan project and is not associated with the Formula 1 companies. Race data via
+                FastF1.
+              </p>
+              <VersionChip />
             </footer>
           </Providers>
         </AppRouterCacheProvider>

@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## 0.1.0 - 2026-12-13
 
-First public release of ReLap, live on Vercel.
+First public release of ReLap.
 
 ### Added
 
@@ -22,3 +22,4 @@ First public release of ReLap, live on Vercel.
 - Built on Material UI components.
 - ReLap's Rewind Tyre logo, wordmark and app icons.
 - A footer saying ReLap is an unofficial fan project.
+- A version chip in the footer that opens this changelog as a page on the site.
