@@ -18,6 +18,23 @@
   --color-bad: #ff7b78;
 }
 
+/* The same colours whatever the phone or computer is set to. Some browsers (Samsung Internet among them)
+   repaint a page in their own dark mode unless it answers the system dark setting itself, so both
+   settings get an answer here, and both answers are the one dark look. Kept outside the layers so
+   nothing below can turn it off. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    color-scheme: only dark;
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: dark;
+    color-scheme: only dark;
+  }
+}
+
 @layer base {
   /* Material UI parts start from the browser's own defaults, as the plain elements they replaced did,
      so every rule below styles them exactly as before. Later rules here and any class rule win over this. */
@@ -35,7 +52,10 @@
     all: revert;
   }
   :root {
+    /* ReLap has one dark look. "only" tells the browser not to repaint it with its own dark mode;
+       the plain "dark" is the fallback for browsers that don't read "only". */
     color-scheme: dark;
+    color-scheme: only dark;
     --bg: #0e1116;
     --panel: #161b22;
     --panel-2: #1d232c;
