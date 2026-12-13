@@ -557,8 +557,7 @@
       display: grid;
       grid-template-rows: auto 1fr;
     }
-    /* The left column stretches too, and the race preview grows to meet the bottom of the race list, with its
-       button kept at the bottom of the card. */
+    /* The left column stretches too, and the race preview grows to meet the bottom of the race list. */
     .stack.home-main {
       align-self: stretch;
       display: flex;
@@ -569,8 +568,12 @@
       display: flex;
       flex-direction: column;
     }
-    .home-main > .preview > .btn:last-child {
-      margin-top: auto;
+    /* The extra height spreads evenly between the real race, the what-ifs and the button. */
+    .home-main .pv-body {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
   }
   .season-pick .select select {
@@ -734,7 +737,20 @@
     font-family: inherit;
     font-size: 15px;
     font-weight: 600;
-    margin: 4px 0 -4px;
+    margin: 0;
+  }
+  /* Inside the preview: the real race (facts and tyres), the what-ifs, then the button, each a group. */
+  .pv-body {
+    display: grid;
+    gap: 20px;
+  }
+  .pv-real {
+    display: grid;
+    gap: 12px;
+  }
+  .pv-tries {
+    display: grid;
+    gap: 10px;
   }
   .facts {
     display: grid;
