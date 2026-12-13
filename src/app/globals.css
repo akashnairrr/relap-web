@@ -719,6 +719,22 @@
       /* Room for the 3px focus ring and its 2px offset, which the scroll box would otherwise clip. */
       padding: 5px;
       margin: -5px;
+      /* Holds the rows' hidden screen-reader labels (absolutely placed), which would otherwise hang
+         below the page at their unscrolled spot and leave a long empty stretch under the footer. */
+      position: relative;
+    }
+    /* The whole home page fits one desktop screen: a one-line headline and tighter space around it. */
+    .home .pitch {
+      font-size: 44px;
+    }
+    .home .scrub {
+      margin-top: 12px;
+    }
+    main:has(> .home) {
+      padding-bottom: 16px;
+    }
+    body:has(.home) .site-footer {
+      padding-bottom: 16px;
     }
   }
   .race-row {
