@@ -1,8 +1,22 @@
+import Box from "@mui/material/Box"
+import Stack from "@mui/material/Stack"
+
+import { tokens } from "@/theme/tokens"
 import type { SimResult } from "@/types/relap"
 
 const W = 760
 const H = 220
 const PAD = { l: 44, r: 12, t: 12, b: 28 }
+
+const chartSx = { "& svg text": { fill: tokens.muted, fontSize: 12, fontFamily: "var(--font-body)" } }
+const legendSx = {
+  flexWrap: "wrap",
+  gap: 2,
+  mt: 1,
+  fontSize: 13,
+  color: tokens.muted,
+  "& i": { display: "inline-block", width: 18, mr: 0.75, verticalAlign: "middle", borderTop: "3px solid" },
+} as const
 
 /** The edited driver's race time against their real race, lap by lap (negative = ahead of reality). */
 export function GapChart({ result, totalLaps }: { result: SimResult; totalLaps: number }) {
@@ -17,11 +31,11 @@ export function GapChart({ result, totalLaps }: { result: SimResult; totalLaps: 
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v)
 
   return (
-    <div>
+    <Box sx={chartSx}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Time against the real race">
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke={t === 0 ? "#9aa3ad" : "#2a313c"} />
+            <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke={t === 0 ? tokens.real : tokens.line} />
             <text x={PAD.l - 6} y={y(t) + 4} textAnchor="end">
               {t > 0 ? `+${t}` : t}s
             </text>
@@ -36,15 +50,15 @@ export function GapChart({ result, totalLaps }: { result: SimResult; totalLaps: 
               x2={x(r.lap)}
               y1={PAD.t}
               y2={H - PAD.b}
-              stroke={r.sim_pit === "in" ? "var(--accent)" : "#9aa3ad"}
+              stroke={r.sim_pit === "in" ? tokens.brand : tokens.real}
               strokeDasharray="2 3"
             />
           ))}
-        <path d={d} fill="none" stroke="var(--accent-2)" strokeWidth={2.5} />
+        <path d={d} fill="none" stroke={tokens.text} strokeWidth={2.5} />
       </svg>
-      <div className="legend">
-        <span>Below zero: ahead of where they really were. Dotted lines: stops (teal what-if, grey real).</span>
-      </div>
-    </div>
+      <Stack direction="row" sx={legendSx}>
+        <span>Below zero: ahead of where they really were. Dotted lines: stops (yellow what-if, grey real).</span>
+      </Stack>
+    </Box>
   )
 }

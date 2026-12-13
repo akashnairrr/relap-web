@@ -1,3 +1,6 @@
+import Alert from "@mui/material/Alert"
+import Typography from "@mui/material/Typography"
+
 import type { Driver } from "@/types/relap"
 import { titleCase } from "@/utils/compounds"
 
@@ -6,14 +9,18 @@ export function DriverNotes({ driver }: { driver: Driver }) {
   const guessed = driver.real_stints.filter((s) => s.estimated)
   if (!guessed.length && !driver.timing_note) return null
   return (
-    <div className="small muted" role="note">
+    <Alert severity="info" variant="outlined" role="note" sx={{ mt: 1.5 }}>
       {guessed.map((s) => (
-        <p key={s.start_lap} style={{ margin: "4px 0" }}>
+        <Typography key={s.start_lap} variant="body2" sx={{ my: 0.25 }}>
           No tyre was recorded for laps {s.start_lap} to {s.end_lap}, so the {titleCase(s.compound).toLowerCase()} is a
           guess from the lap times.
-        </p>
+        </Typography>
       ))}
-      {driver.timing_note && <p style={{ margin: "4px 0" }}>{driver.timing_note}</p>}
-    </div>
+      {driver.timing_note && (
+        <Typography variant="body2" sx={{ my: 0.25 }}>
+          {driver.timing_note}
+        </Typography>
+      )}
+    </Alert>
   )
 }

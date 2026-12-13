@@ -1,26 +1,48 @@
 "use client"
 
+import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded"
+import BookmarkAddOutlined from "@mui/icons-material/BookmarkAddOutlined"
+import BookmarkAddedRounded from "@mui/icons-material/BookmarkAddedRounded"
+import CancelRounded from "@mui/icons-material/CancelRounded"
+import Alert from "@mui/material/Alert"
+import Box from "@mui/material/Box"
+import Button from "@mui/material/Button"
+import Chip from "@mui/material/Chip"
+import Container from "@mui/material/Container"
+import IconButton from "@mui/material/IconButton"
+import Skeleton from "@mui/material/Skeleton"
+import Stack from "@mui/material/Stack"
+import Typography from "@mui/material/Typography"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 
+import { AppHeader } from "@/components/brand/AppHeader"
 import { DriverNotes } from "@/components/race/DriverNotes"
 import { DriverSelect } from "@/components/race/DriverSelect"
 import { PlanPicker } from "@/components/race/PlanPicker"
 import { RaceCentre } from "@/components/race/RaceCentre"
+import { ScoreBoard } from "@/components/race/ScoreBoard"
 import { StintTimeline } from "@/components/race/StintTimeline"
+import { SectionCard } from "@/components/ui/SectionCard"
 import { useDebounced } from "@/hooks/useDebounced"
 import { useRace, useSimulation, useSimulations } from "@/hooks/useRelapQueries"
 import { raceKey, useSavedStore } from "@/stores/savedStore"
 import { useStrategyStore } from "@/stores/strategyStore"
 import type { StintIn } from "@/types/relap"
-import { placeChange } from "@/utils/format"
 import { makePlans } from "@/utils/plans"
-import { resultSentence } from "@/utils/story"
 import { sameStrategy, toStintIn } from "@/utils/strategy"
 
+function BackButton() {
+  return (
+    <IconButton component={Link} href="/" aria-label="Back to races" edge="start">
+      <ArrowBackRounded />
+    </IconButton>
+  )
+}
+
 /**
- * The what-if page: everything for one race on one page. Driver and plan at the top, the timeline to fine-tune,
- * then the race as a feed. The result re-runs by itself as the strategy changes.
+ * The what-if page: everything for one race on one page. The scoreline on top, then driver and plan, the timeline
+ * to fine-tune, and the race as a feed. The result re-runs by itself as the strategy changes.
  */
 export function RaceWhatIfSection({ season, round }: { season: number; round: number }) {
   const raceQuery = useRace(season, round)
@@ -79,36 +101,45 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
   if (!race) {
     return (
       <>
-        <header className="appbar">
-          <Link href="/" className="barbtn">
-            ‹ Races
-          </Link>
-        </header>
-        {raceQuery.error ? <p className="error">{raceQuery.error.message}</p> : <p className="muted">Loading race…</p>}
+        <AppHeader>
+          <BackButton />
+          <Typography sx={{ fontWeight: 600 }}>Races</Typography>
+        </AppHeader>
+        <Container maxWidth="lg" sx={{ py: 3 }}>
+          {raceQuery.error ? (
+            <Alert severity="error">{raceQuery.error.message}</Alert>
+          ) : (
+            <Stack sx={{ gap: 2 }} aria-label="Loading race">
+              <Skeleton variant="rounded" height={180} sx={{ borderRadius: 6 }} />
+              <Skeleton variant="rounded" height={320} sx={{ borderRadius: 6 }} />
+            </Stack>
+          )}
+        </Container>
       </>
     )
   }
 
   const title = `${race.season} ${race.event_name}`
   const changed = d ? !sameStrategy(stints, d.real_stints) : false
-  const gained = result ? result.final.real_position - result.final.sim_position : 0
   const updating = sim.isFetching || stints !== settled
 
   return (
     <>
-      <header className="appbar">
-        <Link href="/" className="barbtn" aria-label="Back to races">
-          ‹ Races
-        </Link>
-        <div className="title">
-          <h1 style={{ fontFamily: "inherit", fontSize: 16, margin: 0, fontWeight: 600 }}>{title}</h1>
-          <small>
+      <AppHeader>
+        <BackButton />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography component="h1" sx={{ fontWeight: 700, fontSize: 16, lineHeight: 1.2 }} noWrap>
+            {title}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" noWrap component="div">
             {d?.name ?? "…"} · {race.total_laps} laps
-          </small>
-        </div>
-        <button
-          type="button"
-          className="barbtn"
+          </Typography>
+        </Box>
+        <Button
+          variant={isSaved ? "text" : "outlined"}
+          color={isSaved ? "primary" : "inherit"}
+          size="small"
+          startIcon={isSaved ? <BookmarkAddedRounded /> : <BookmarkAddOutlined />}
           disabled={!result || isSaved}
           onClick={() =>
             result &&
@@ -122,130 +153,114 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
               raceName: title,
             })
           }
+          sx={{ flex: "none" }}
         >
           {isSaved ? "Saved" : "Save"}
-        </button>
-      </header>
+        </Button>
+      </AppHeader>
 
-      <div className="whatif">
-        <div className="stack">
-          <section className="panel" aria-labelledby="plan-h">
-            <DriverSelect drivers={race.drivers} value={driver} totalLaps={race.total_laps} onChange={choose} />
-            {d && <DriverNotes driver={d} />}
-            <h2 id="plan-h" className="section-title">
-              Pick a plan
-            </h2>
-            <p className="small muted" style={{ marginTop: 0 }}>
-              Each plan shows what it would change before you pick it.
-            </p>
-            {d && (
-              <PlanPicker
-                plans={plans}
-                previews={previews}
-                current={stints}
-                totalLaps={race.total_laps}
-                onPick={(p) => apply(p.stints)}
-              />
-            )}
-            {savedList && savedList.length > 0 && (
-              <>
-                <h3 className="small" style={{ fontFamily: "inherit", fontWeight: 600, margin: "16px 0 8px" }}>
-                  Saved for this race
-                </h3>
-                <div className="saved-list">
-                  {savedList.map((s) => (
-                    <span key={s.id} className="saved-item">
-                      <button
-                        type="button"
+      <Container maxWidth="lg" sx={{ pt: { xs: 2, md: 3 }, pb: 8 }}>
+        <Box
+          sx={{
+            display: "grid",
+            gap: { xs: 2, md: 3 },
+            gridTemplateColumns: { md: "minmax(0, 1fr) minmax(0, 1.05fr)" },
+            alignItems: "start",
+          }}
+        >
+          <Stack sx={{ gap: 2 }}>
+            <ScoreBoard driver={d} result={result} error={sim.error} updating={updating} />
+
+            <SectionCard id="plan-h" title="Driver and plan">
+              <DriverSelect drivers={race.drivers} value={driver} totalLaps={race.total_laps} onChange={choose} />
+              {d && <DriverNotes driver={d} />}
+              <Typography variant="h5" component="h3" sx={{ mt: 2.5 }}>
+                Pick a plan
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+                Each plan shows what it would change before you pick it.
+              </Typography>
+              {d && (
+                <PlanPicker
+                  plans={plans}
+                  previews={previews}
+                  current={stints}
+                  totalLaps={race.total_laps}
+                  onPick={(p) => apply(p.stints)}
+                />
+              )}
+              {savedList && savedList.length > 0 && (
+                <>
+                  <Typography variant="kicker" component="h3" color="text.secondary" sx={{ mt: 2.5, mb: 1 }}>
+                    Saved for this race
+                  </Typography>
+                  <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap" }}>
+                    {savedList.map((s) => (
+                      <Chip
+                        key={s.id}
+                        variant="outlined"
+                        label={`${s.driverName.split(" ").at(-1)} · P${s.simPosition} (real P${s.realPosition})`}
                         onClick={() => {
                           store.set(key, s.driver, s.stints)
                           setHistory([])
                         }}
-                      >
-                        {s.driverName.split(" ").at(-1)} · P{s.simPosition}
-                        <span className="muted"> (real P{s.realPosition})</span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`Remove saved what-if for ${s.driverName}`}
-                        onClick={() => removeSaved(key, s.id)}
-                      >
-                        ✕
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              </>
-            )}
-          </section>
+                        onDelete={() => removeSaved(key, s.id)}
+                        deleteIcon={<CancelRounded aria-label={`Remove saved what-if for ${s.driverName}`} />}
+                      />
+                    ))}
+                  </Stack>
+                </>
+              )}
+            </SectionCard>
 
-          <section className="panel" aria-labelledby="tune-h">
-            <h2 id="tune-h" className="section-title">
-              Fine-tune
-            </h2>
-            <div className="result">
-              <div>
-                <div className="small muted">Your finish</div>
-                <div className="num">{result ? `P${result.final.sim_position}` : "–"}</div>
-              </div>
-              {result && (
-                <span className={`chip ${gained > 0 ? "up" : gained < 0 ? "down" : ""}`}>{placeChange(gained)}</span>
+            <SectionCard id="tune-h" title="Fine-tune">
+              {d && (
+                <StintTimeline
+                  stints={stints}
+                  realStints={d.real_stints}
+                  totalLaps={race.total_laps}
+                  compounds={race.compounds}
+                  compoundsRun={d.compounds_run}
+                  estimatedCompounds={race.estimated_compounds}
+                  onBegin={begin}
+                  onChange={setStints}
+                  canUndo={history.length > 0}
+                  onUndo={() => {
+                    const prev = history.at(-1)
+                    if (!prev) return
+                    setHistory((h) => h.slice(0, -1))
+                    setStints(prev)
+                  }}
+                  changed={changed}
+                  onReset={() => apply(d.real_stints.map(toStintIn))}
+                />
               )}
-            </div>
-            <p className="say small" aria-live="polite">
-              {sim.error ? (
-                <span className="error">{sim.error.message}</span>
-              ) : result ? (
-                resultSentence(result)
-              ) : (
-                "Working it out…"
-              )}
-              {updating && result && !sim.error ? <span className="muted"> Updating…</span> : null}
-            </p>
-            {d && (
-              <StintTimeline
-                stints={stints}
-                realStints={d.real_stints}
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+                A stop here costs about {race.model.pit_loss.toFixed(0)} s, or{" "}
+                {Math.round(race.model.sc_pit_factor * 100)}% of that under a safety car. Passing needs about{" "}
+                {race.model.overtake_threshold.toFixed(1)} s a lap of extra pace.
+              </Typography>
+            </SectionCard>
+          </Stack>
+
+          <Box sx={{ position: { md: "sticky" }, top: { md: 80 } }}>
+            {result ? (
+              <RaceCentre
+                result={result}
                 totalLaps={race.total_laps}
-                compounds={race.compounds}
-                compoundsRun={d.compounds_run}
-                estimatedCompounds={race.estimated_compounds}
-                onBegin={begin}
-                onChange={setStints}
-                canUndo={history.length > 0}
-                onUndo={() => {
-                  const prev = history.at(-1)
-                  if (!prev) return
-                  setHistory((h) => h.slice(0, -1))
-                  setStints(prev)
-                }}
-                changed={changed}
-                onReset={() => apply(d.real_stints.map(toStintIn))}
+                pitLoss={race.model.pit_loss}
+                scFactor={race.model.sc_pit_factor}
               />
+            ) : (
+              <SectionCard id="race-h" title="The race">
+                <Typography color="text.secondary">
+                  {sim.error ? "Change the strategy to see the race." : "Loading the race…"}
+                </Typography>
+              </SectionCard>
             )}
-            <p className="small muted" style={{ marginTop: 12 }}>
-              A stop here costs about {race.model.pit_loss.toFixed(0)} s, or{" "}
-              {Math.round(race.model.sc_pit_factor * 100)}% of that under a safety car. Passing needs about{" "}
-              {race.model.overtake_threshold.toFixed(1)} s a lap of extra pace.
-            </p>
-          </section>
-        </div>
-
-        <div className="side">
-          {result ? (
-            <RaceCentre
-              result={result}
-              totalLaps={race.total_laps}
-              pitLoss={race.model.pit_loss}
-              scFactor={race.model.sc_pit_factor}
-            />
-          ) : (
-            <section className="panel">
-              <p className="muted">{sim.error ? "Change the strategy to see the race." : "Loading the race…"}</p>
-            </section>
-          )}
-        </div>
-      </div>
+          </Box>
+        </Box>
+      </Container>
     </>
   )
 }
