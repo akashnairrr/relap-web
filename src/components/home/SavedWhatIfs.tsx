@@ -4,6 +4,7 @@ import Paper from "@mui/material/Paper"
 import Link from "next/link"
 import { useMemo } from "react"
 
+import { FORWARD } from "@/components/motion/PageTransition"
 import { useSavedStore } from "@/stores/savedStore"
 import { useStrategyStore } from "@/stores/strategyStore"
 import { placeChange } from "@/utils/format"
@@ -35,6 +36,7 @@ export function SavedWhatIfs() {
             <li key={`${race}-${item.id}`}>
               <Link
                 href={`/race/${season}/${round}`}
+                transitionTypes={FORWARD}
                 className="recent-item"
                 onClick={() => setStrategy(race, item.driver, item.stints)}
               >

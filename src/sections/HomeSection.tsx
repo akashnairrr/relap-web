@@ -15,6 +15,7 @@ import { Block, RaceListSkeleton, RacePreviewSkeleton, ScrubberSkeleton } from "
 import { RacePreview } from "@/components/home/RacePreview"
 import { SavedWhatIfs } from "@/components/home/SavedWhatIfs"
 import { SeasonScrubber } from "@/components/home/SeasonScrubber"
+import { FORWARD, PageTransition } from "@/components/motion/PageTransition"
 import { useRaces, useSeasons } from "@/hooks/useRelapQueries"
 import { raceKey, useSavedStore } from "@/stores/savedStore"
 import type { RaceSummary } from "@/types/relap"
@@ -95,78 +96,82 @@ export function HomeSection() {
         )}
       </AppBar>
 
-      <div className="home">
-        <div className="stack">
-          <section className="hero">
-            <h1 className="pitch">Change one call. See the race again.</h1>
-            <p className="muted" style={{ margin: 0 }}>
-              Slide through the season, then try a different pit call for the winner or anyone else.
-            </p>
-            {races
-              ? races.length > 0 && <SeasonScrubber races={list} index={index} onChange={select} />
-              : loading && <ScrubberSkeleton />}
-          </section>
+      <PageTransition>
+        <div className="home">
+          <div className="stack">
+            <section className="hero">
+              <h1 className="pitch">Change one call. See the race again.</h1>
+              <p className="muted" style={{ margin: 0 }}>
+                Slide through the season, then try a different pit call for the winner or anyone else.
+              </p>
+              {races
+                ? races.length > 0 && <SeasonScrubber races={list} index={index} onChange={select} />
+                : loading && <ScrubberSkeleton />}
+            </section>
 
-          {failed && <ErrorNotice error={error} onRetry={() => void failed.refetch()} retrying={failed.isFetching} />}
-          {loading && (
-            <>
-              <RacePreviewSkeleton />
-              <LoadingNote loading />
-            </>
-          )}
-          {races && races.length === 0 && (
-            <p className="muted">No races listed for this season yet. They appear once the data step has run for it.</p>
-          )}
-          {current && <RacePreview race={current} />}
-        </div>
+            {failed && <ErrorNotice error={error} onRetry={() => void failed.refetch()} retrying={failed.isFetching} />}
+            {loading && (
+              <>
+                <RacePreviewSkeleton />
+                <LoadingNote loading />
+              </>
+            )}
+            {races && races.length === 0 && (
+              <p className="muted">
+                No races listed for this season yet. They appear once the data step has run for it.
+              </p>
+            )}
+            {current && <RacePreview race={current} />}
+          </div>
 
-        <div className="stack home-side">
-          <SavedWhatIfs />
+          <div className="stack home-side">
+            <SavedWhatIfs />
 
-          {loading && <RaceListSkeleton />}
+            {loading && <RaceListSkeleton />}
 
-          {races && races.length > 0 && (
-            <Paper component="section" className="panel all-races" aria-labelledby="all-h">
-              <div className="listhead">
-                <h2 id="all-h" className="section-title" style={{ margin: 0 }}>
-                  {`All ${season} races`}
-                </h2>
-                <span className="small muted" aria-live="polite">
-                  {q ? `${shown.length} of ${list.length}` : `${ready} of ${list.length} ready`}
-                </span>
-              </div>
-              {list.length > 4 && (
-                <label className="field" style={{ marginBottom: 10 }}>
-                  <span className="vh">Find a race</span>
-                  <InputBase
-                    type="search"
-                    value={query}
-                    placeholder="Find a race by name or place"
-                    autoComplete="off"
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                </label>
-              )}
-              {shown.length === 0 && <p className="muted">No race matches “{query}”.</p>}
-              <div className="races-scroll">
-                <ul className="races">
-                  {shown.map((r) => (
-                    <RaceRow
-                      key={`${r.season}-${r.round}`}
-                      race={r}
-                      saved={saved[raceKey(r.season, r.round)]?.length ?? 0}
-                      current={r === current}
-                      onPreview={() => select(list.indexOf(r))}
+            {races && races.length > 0 && (
+              <Paper key={season} component="section" className="panel all-races reveal" aria-labelledby="all-h">
+                <div className="listhead">
+                  <h2 id="all-h" className="section-title" style={{ margin: 0 }}>
+                    {`All ${season} races`}
+                  </h2>
+                  <span className="small muted" aria-live="polite">
+                    {q ? `${shown.length} of ${list.length}` : `${ready} of ${list.length} ready`}
+                  </span>
+                </div>
+                {list.length > 4 && (
+                  <label className="field" style={{ marginBottom: 10 }}>
+                    <span className="vh">Find a race</span>
+                    <InputBase
+                      type="search"
+                      value={query}
+                      placeholder="Find a race by name or place"
+                      autoComplete="off"
+                      onChange={(e) => setQuery(e.target.value)}
                     />
-                  ))}
-                </ul>
-              </div>
-            </Paper>
-          )}
+                  </label>
+                )}
+                {shown.length === 0 && <p className="muted">No race matches “{query}”.</p>}
+                <div className="races-scroll">
+                  <ul className="races">
+                    {shown.map((r) => (
+                      <RaceRow
+                        key={`${r.season}-${r.round}`}
+                        race={r}
+                        saved={saved[raceKey(r.season, r.round)]?.length ?? 0}
+                        current={r === current}
+                        onPreview={() => select(list.indexOf(r))}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              </Paper>
+            )}
 
-          {seasons?.note && <p className="note">{seasons.note}</p>}
+            {seasons?.note && <p className="note">{seasons.note}</p>}
+          </div>
         </div>
-      </div>
+      </PageTransition>
     </>
   )
 }
@@ -207,7 +212,11 @@ function RaceRow({
   return (
     <li>
       {isReady(r) ? (
-        <Link href={`/race/${r.season}/${r.round}`} className={`race-row ${current ? "on" : ""}`}>
+        <Link
+          href={`/race/${r.season}/${r.round}`}
+          transitionTypes={FORWARD}
+          className={`race-row ${current ? "on" : ""}`}
+        >
           {body}
         </Link>
       ) : (

@@ -7,6 +7,7 @@ import { useMemo } from "react"
 import { ErrorNotice } from "@/components/feedback/ErrorNotice"
 import { LoadingNote } from "@/components/feedback/LoadingNote"
 import { ChipSkeleton, Line, PreviewBodySkeleton } from "@/components/feedback/Skeletons"
+import { FORWARD } from "@/components/motion/PageTransition"
 import { StintBar } from "@/components/race/StintBar"
 import { useDebounced } from "@/hooks/useDebounced"
 import { useRace, useSimulations } from "@/hooks/useRelapQueries"
@@ -75,7 +76,7 @@ export function RacePreview({ race }: { race: RaceSummary }) {
           <LoadingNote loading />
         </div>
       ) : (
-        <>
+        <div className="pv-body reveal">
           <dl className="facts">
             <div>
               <dt>Winner</dt>
@@ -148,7 +149,7 @@ export function RacePreview({ race }: { race: RaceSummary }) {
                   }
                   return (
                     <li key={p.id}>
-                      <Link href={href} className="try" onClick={() => start(p.stints)}>
+                      <Link href={href} transitionTypes={FORWARD} className="try" onClick={() => start(p.stints)}>
                         <span className="nm">
                           <b>{p.name}</b>
                           <span className="small muted">{p.detail}</span>
@@ -162,10 +163,10 @@ export function RacePreview({ race }: { race: RaceSummary }) {
             </>
           )}
 
-          <Link href={href} className="btn primary wide">
+          <Link href={href} transitionTypes={FORWARD} className="btn primary wide">
             Open the race and try your own
           </Link>
-        </>
+        </div>
       )}
     </Paper>
   )

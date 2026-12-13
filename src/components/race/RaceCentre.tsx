@@ -42,7 +42,7 @@ export function RaceCentre({
   }
 
   return (
-    <Paper component="section" className="panel" aria-labelledby="race-h">
+    <Paper component="section" className="panel reveal" aria-labelledby="race-h">
       <h2 id="race-h" className="section-title">
         The race
       </h2>
@@ -57,7 +57,9 @@ export function RaceCentre({
         <div style={{ textAlign: "right" }}>
           <div className="small muted">Your call</div>
           <div className="num" style={{ color: "var(--accent)" }}>
-            P{f.sim_position}
+            <span key={f.sim_position} className="pop">
+              P{f.sim_position}
+            </span>
           </div>
         </div>
       </div>
@@ -85,7 +87,7 @@ export function RaceCentre({
         ))}
       </div>
 
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+      <div key={tab} role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="fade-in">
         {tab === 0 && (
           <>
             <div className="seg" role="group" aria-label="Which moments">
