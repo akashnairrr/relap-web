@@ -8,8 +8,12 @@ export const env = createEnv({
     API_URL: z.url().default("http://localhost:8000"),
   },
   client: {},
+  shared: {
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  },
   runtimeEnv: {
     API_URL: process.env.API_URL,
+    NODE_ENV: process.env.NODE_ENV,
   },
   emptyStringAsUndefined: true,
 })
