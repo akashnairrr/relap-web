@@ -551,9 +551,26 @@
     .home-note {
       grid-column: 1 / -1;
     }
-    /* Main fills its row of the body, and the home grid fills main, so the space reaches the race list. */
+    /* Main fills its row of the body, and the home grid takes what's left under the header, so the space
+       reaches both columns. The header keeps its own height. */
     main:has(> .home) {
       display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    /* The left column stretches too, and the race preview grows to meet the bottom of the race list, with its
+       button kept at the bottom of the card. */
+    .stack.home-main {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+    }
+    .home-main > .preview {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .home-main > .preview > .btn:last-child {
+      margin-top: auto;
     }
   }
   .season-pick .select select {

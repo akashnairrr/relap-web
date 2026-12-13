@@ -98,7 +98,7 @@ export function HomeSection() {
 
       <PageTransition>
         <div className="home">
-          <div className="stack">
+          <div className="stack home-main">
             <section className="hero">
               <h1 className="pitch">Change one call. See the race again.</h1>
               <p className="muted" style={{ margin: 0 }}>
