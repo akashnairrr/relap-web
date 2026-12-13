@@ -180,7 +180,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "race_not_found" | "race_not_processed" | "driver_not_in_race" | "invalid_strategy" | "validation_error" | "internal_error";
+        ErrorCode: "not_found" | "race_not_found" | "race_not_processed" | "driver_not_in_race" | "driver_has_no_laps" | "invalid_strategy" | "validation_error" | "rate_limited" | "busy" | "internal_error";
         /** FinalOut */
         FinalOut: {
             /** Real Position */
@@ -203,7 +203,10 @@ export interface components {
             /** Engine */
             engine: string;
         };
-        /** HeldOut */
+        /**
+         * HeldOut
+         * @description A car stuck behind another: in held, the car ahead of the edited driver; in defended, a rival stuck behind them.
+         */
         HeldOut: {
             /** Lap */
             lap: number;
@@ -232,6 +235,8 @@ export interface components {
             sim_compound: string;
             /** Sim Tyre Age */
             sim_tyre_age: number;
+            /** Drop Off */
+            drop_off: number;
             /** Real Pit */
             real_pit: ("in" | "out") | null;
             /** Sim Pit */
@@ -273,6 +278,10 @@ export interface components {
             };
             /** Clean Lap Error */
             clean_lap_error: number;
+            /** Tyre Life */
+            tyre_life: {
+                [key: string]: number;
+            };
         };
         /** PassOut */
         PassOut: {
@@ -345,6 +354,27 @@ export interface components {
             /** Drivers */
             drivers: number | null;
         };
+        /**
+         * ReactionOut
+         * @description A rival that moves a stop to answer the edited driver's new one.
+         */
+        ReactionOut: {
+            /** Driver */
+            driver: string;
+            /** Lap */
+            lap: number;
+            /** From Lap */
+            from_lap: number | null;
+            /** Compound */
+            compound: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "safety_car" | "cover";
+            /** Positions Gained */
+            positions_gained: number;
+        };
         /** SeasonsOut */
         SeasonsOut: {
             /** Seasons */
@@ -360,6 +390,11 @@ export interface components {
             driver: string;
             /** Stints */
             stints: components["schemas"]["StintIn"][];
+            /**
+             * Rivals React
+             * @default true
+             */
+            rivals_react: boolean;
         };
         /** SimulateOut */
         SimulateOut: {
@@ -373,12 +408,18 @@ export interface components {
             sim_stints: components["schemas"]["StintOut"][];
             /** Unchanged */
             unchanged: boolean;
+            /** Rivals React */
+            rivals_react: boolean;
+            /** Reactions */
+            reactions: components["schemas"]["ReactionOut"][];
             final: components["schemas"]["FinalOut"];
             effects: components["schemas"]["EffectsOut"];
             /** Held */
             held: components["schemas"]["HeldOut"][];
             /** Passes */
             passes: components["schemas"]["PassOut"][];
+            /** Defended */
+            defended: components["schemas"]["HeldOut"][];
             /** Laps */
             laps: components["schemas"]["LapRowOut"][];
             /** Positions */
@@ -470,8 +511,26 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description Too many simulations from this client; see Retry-After */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Unexpected error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many simulations running; see Retry-After */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -526,8 +585,26 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description Too many simulations from this client; see Retry-After */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Unexpected error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many simulations running; see Retry-After */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -584,8 +661,26 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description Too many simulations from this client; see Retry-After */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Unexpected error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many simulations running; see Retry-After */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -643,8 +738,26 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description Too many simulations from this client; see Retry-After */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Unexpected error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many simulations running; see Retry-After */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -706,8 +819,26 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
+            /** @description Too many simulations from this client; see Retry-After */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
             /** @description Unexpected error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Too many simulations running; see Retry-After */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

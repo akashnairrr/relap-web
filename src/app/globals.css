@@ -1265,4 +1265,105 @@
         width 0.12s;
     }
   }
+
+  /* Loading placeholders and error notices */
+  .sk-stack {
+    display: grid;
+    gap: 10px;
+  }
+  .sk-score {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .sk-lines {
+    display: block;
+  }
+  .sk-plan {
+    cursor: default;
+  }
+  .race-row.sk-row {
+    cursor: default;
+  }
+  .chip-sk {
+    display: inline-flex;
+    flex: none;
+  }
+  .loading-note {
+    margin: 0;
+  }
+  .loading-note:not(:empty) {
+    margin-top: 4px;
+  }
+  .notice {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--bad);
+    background: var(--panel);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 12px 14px;
+  }
+  /* Things that clear up by themselves read as a pause, not a failure. */
+  .notice[data-kind="waking"],
+  .notice[data-kind="busy"],
+  .notice[data-kind="rate_limited"],
+  .notice[data-kind="offline"],
+  .notice[data-kind="timeout"] {
+    border-left-color: #ffc906;
+  }
+  .notice[data-kind="invalid_strategy"],
+  .notice[data-kind="race_not_ready"] {
+    border-left-color: var(--accent-2);
+  }
+  .notice.compact {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .notice-title {
+    margin: 0;
+    font-weight: 600;
+  }
+  .notice-text {
+    margin: 4px 0 0;
+    color: var(--muted);
+  }
+  .notice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  a.btn,
+  .notice-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .notice-ref {
+    margin: 8px 0 0;
+  }
+  .plan .d.why,
+  .try .why {
+    color: var(--accent-2);
+  }
+  .try.off {
+    cursor: default;
+  }
+  .try.off:hover {
+    border-color: var(--border);
+    transform: none;
+  }
+  .page-message {
+    max-width: 560px;
+    margin: 32px auto;
+    padding: 0 16px;
+  }
+  .page-message h1 {
+    margin-bottom: 8px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .MuiSkeleton-root,
+    .MuiSkeleton-root::after {
+      animation: none;
+    }
+  }
 }

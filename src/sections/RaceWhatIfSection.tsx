@@ -6,6 +6,15 @@ import AppBar from "@mui/material/AppBar"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 
+import { ErrorNotice } from "@/components/feedback/ErrorNotice"
+import { LoadingNote } from "@/components/feedback/LoadingNote"
+import {
+  Line,
+  PlanCardsSkeleton,
+  RaceCentreSkeleton,
+  ResultTextSkeleton,
+  WhatIfSkeleton,
+} from "@/components/feedback/Skeletons"
 import { DriverNotes } from "@/components/race/DriverNotes"
 import { DriverSelect } from "@/components/race/DriverSelect"
 import { PlanPicker } from "@/components/race/PlanPicker"
@@ -83,11 +92,35 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
     return (
       <>
         <AppBar component="header" position="sticky" elevation={0} className="appbar">
-          <Link href="/" className="barbtn">
+          <Link href="/" className="barbtn" aria-label="Back to races">
             ‹ Races
           </Link>
+          {!raceQuery.error && (
+            <div className="title" aria-hidden="true">
+              <Line width={200} height={22} />
+              <Line width={120} height={16} />
+            </div>
+          )}
         </AppBar>
-        {raceQuery.error ? <p className="error">{raceQuery.error.message}</p> : <p className="muted">Loading race…</p>}
+        {raceQuery.error ? (
+          <div className="page-message">
+            <ErrorNotice
+              error={raceQuery.error}
+              onRetry={() => void raceQuery.refetch()}
+              retrying={raceQuery.isFetching}
+              focus
+            >
+              <Link href="/" className="btn">
+                Back to races
+              </Link>
+            </ErrorNotice>
+          </div>
+        ) : (
+          <>
+            <LoadingNote loading />
+            <WhatIfSkeleton />
+          </>
+        )}
       </>
     )
   }
@@ -141,6 +174,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
             <p className="small muted" style={{ marginTop: 0 }}>
               Each plan shows what it would change before you pick it.
             </p>
+            {!d && <PlanCardsSkeleton />}
             {d && (
               <PlanPicker
                 plans={plans}
@@ -189,22 +223,30 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
             <div className="result">
               <div>
                 <div className="small muted">Your finish</div>
-                <div className="num">{result ? `P${result.final.sim_position}` : "–"}</div>
+                <div className="num">
+                  {result ? `P${result.final.sim_position}` : sim.error ? "–" : <Line width={70} height={52} />}
+                </div>
               </div>
               {result && (
                 <span className={`chip ${gained > 0 ? "up" : gained < 0 ? "down" : ""}`}>{placeChange(gained)}</span>
               )}
             </div>
-            <p className="say small" aria-live="polite">
-              {sim.error ? (
-                <span className="error">{sim.error.message}</span>
-              ) : result ? (
-                resultSentence(result)
-              ) : (
-                "Working it out…"
-              )}
-              {updating && result && !sim.error ? <span className="muted"> Updating…</span> : null}
-            </p>
+            {sim.error ? (
+              <ErrorNotice compact error={sim.error} onRetry={() => void sim.refetch()} retrying={sim.isFetching} />
+            ) : (
+              <p className="say small" aria-live="polite">
+                {result ? (
+                  resultSentence(result)
+                ) : (
+                  <>
+                    <span className="vh">Working it out</span>
+                    <ResultTextSkeleton />
+                  </>
+                )}
+                {updating && result ? <span className="muted"> Updating…</span> : null}
+              </p>
+            )}
+            {!result && !sim.error && <LoadingNote loading={sim.isFetching || sim.isPending} />}
             {d && (
               <StintTimeline
                 stints={stints}
@@ -242,10 +284,14 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
               pitLoss={race.model.pit_loss}
               scFactor={race.model.sc_pit_factor}
             />
-          ) : (
+          ) : sim.error ? (
             <Paper component="section" className="panel">
-              <p className="muted">{sim.error ? "Change the strategy to see the race." : "Loading the race…"}</p>
+              <p className="muted" style={{ margin: 0 }}>
+                The race shows here once the plan works. Change the strategy, or pick one of the plans.
+              </p>
             </Paper>
+          ) : (
+            <RaceCentreSkeleton />
           )}
         </div>
       </div>

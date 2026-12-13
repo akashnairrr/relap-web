@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 
 import demoRace from "@/components/home/__fixtures__/demo-race.json"
 import { ApiClientProvider } from "@/contexts/ApiClientProvider"
@@ -40,11 +40,11 @@ const client = {
   POST: jest.fn(async () => ok(sim)),
 } as unknown as ApiClient
 
-function setup() {
+function setup(api: ApiClient = client) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={qc}>
-      <ApiClientProvider client={client}>
+      <ApiClientProvider client={api}>
         <HomeSection />
       </ApiClientProvider>
     </QueryClientProvider>
@@ -68,5 +68,48 @@ describe("HomeSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next race" }))
     expect(screen.getByRole("heading", { level: 2, name: "Upcoming Grand Prix" })).toBeInTheDocument()
     expect(screen.getByText(/hasn't been raced yet/)).toBeInTheDocument()
+  })
+  it("explains a sleeping simulator and loads once you try again", async () => {
+    let calls = 0
+    const waking = {
+      ...client,
+      GET: jest.fn(async (path: string, opts?: { params?: { query?: { season?: number } } }) => {
+        if (path === "/api/seasons" && calls++ === 0) {
+          return { error: "<html>Service Unavailable</html>", response: { status: 503 } }
+        }
+        return (client.GET as jest.Mock)(path, opts)
+      }),
+    } as unknown as ApiClient
+    setup(waking)
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent("The simulator is waking up")
+    expect(alert).not.toHaveTextContent("Something went wrong")
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }))
+    expect(await screen.findByRole("slider")).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument())
+  })
+
+  it("says which rule a one-tap what-if breaks instead of dropping it", async () => {
+    const real = JSON.stringify(demoRace.drivers[0]!.real_stints.map((s) => [s.compound, s.start_lap, s.end_lap]))
+    const strict = {
+      ...client,
+      POST: jest.fn(
+        async (
+          _path: string,
+          opts: { body: { stints: { compound: string; start_lap: number; end_lap: number }[] } }
+        ) => {
+          const asked = JSON.stringify(opts.body.stints.map((s) => [s.compound, s.start_lap, s.end_lap]))
+          if (asked === real) return ok(sim)
+          return {
+            error: { detail: "Use at least two dry compounds.", code: "invalid_strategy", params: {} },
+            response: { status: 400 },
+          }
+        }
+      ),
+    } as unknown as ApiClient
+    setup(strict)
+    expect((await screen.findAllByText("Use at least two dry compounds.")).length).toBeGreaterThan(0)
+    expect(screen.getAllByText("Breaks a rule").length).toBeGreaterThan(0)
+    expect(screen.queryByText("Not allowed")).not.toBeInTheDocument()
   })
 })

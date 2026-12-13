@@ -4,12 +4,16 @@ import Paper from "@mui/material/Paper"
 import Link from "next/link"
 import { useMemo } from "react"
 
+import { ErrorNotice } from "@/components/feedback/ErrorNotice"
+import { LoadingNote } from "@/components/feedback/LoadingNote"
+import { ChipSkeleton, Line, PreviewBodySkeleton } from "@/components/feedback/Skeletons"
 import { StintBar } from "@/components/race/StintBar"
 import { useDebounced } from "@/hooks/useDebounced"
 import { useRace, useSimulations } from "@/hooks/useRelapQueries"
 import { raceKey } from "@/stores/savedStore"
 import { useStrategyStore } from "@/stores/strategyStore"
 import type { RaceSummary, StintIn } from "@/types/relap"
+import { describeError, shortError } from "@/utils/errors"
 import { placeChange, shortDate } from "@/utils/format"
 import { makePlans } from "@/utils/plans"
 import { interruptions, interruptionText } from "@/utils/raceFacts"
@@ -39,6 +43,8 @@ export function RacePreview({ race }: { race: RaceSummary }) {
     plans.map((p) => p.stints)
   )
   const real = sims[0]?.data
+  const detailError = still ? detailQuery.error : null
+  const loading = isReady(race) && !detail && !detailError
   const tries = plans.slice(1, 4)
   const href = `/race/${race.season}/${race.round}`
   const key = raceKey(race.season, race.round)
@@ -56,6 +62,18 @@ export function RacePreview({ race }: { race: RaceSummary }) {
 
       {!isReady(race) ? (
         <p className="muted">{whyUnavailable(race)} There&apos;s nothing to change until it&apos;s ready.</p>
+      ) : detailError ? (
+        <ErrorNotice error={detailError} onRetry={() => void detailQuery.refetch()} retrying={detailQuery.isFetching} />
+      ) : loading ? (
+        <div aria-busy="true" className="sk-stack" style={{ gap: 14 }}>
+          <span className="vh" role="status">
+            Loading {race.event_name}
+          </span>
+          <div aria-hidden="true" className="sk-stack" style={{ gap: 14 }}>
+            <PreviewBodySkeleton />
+          </div>
+          <LoadingNote loading />
+        </div>
       ) : (
         <>
           <dl className="facts">
@@ -82,7 +100,7 @@ export function RacePreview({ race }: { race: RaceSummary }) {
             </div>
             <div>
               <dt>Safety cars</dt>
-              <dd>{real ? interruptionText(interruptions(real)) : "…"}</dd>
+              <dd>{real ? interruptionText(interruptions(real)) : sims[0]?.error ? "–" : <Line width="70%" />}</dd>
             </div>
           </dl>
 
@@ -97,8 +115,37 @@ export function RacePreview({ race }: { race: RaceSummary }) {
               <h3 className="pv-sub">What if {firstName} had…</h3>
               <ul className="tries">
                 {tries.map((p, i) => {
-                  const r = sims[i + 1]?.data
+                  const q = sims[i + 1]
+                  const r = q?.data
                   const g = r ? r.final.real_position - r.final.sim_position : 0
+                  const failed = !r && q?.error ? describeError(q.error) : null
+                  const chip = r ? (
+                    <span className={`chip ${g > 0 ? "up" : g < 0 ? "down" : ""}`}>
+                      {`P${r.final.sim_position} · ${placeChange(g)}`}
+                    </span>
+                  ) : failed ? (
+                    <span className="chip">{shortError(failed)}</span>
+                  ) : (
+                    <>
+                      <span className="vh">Working out the result</span>
+                      <ChipSkeleton />
+                    </>
+                  )
+                  // A plan that breaks a race rule says which rule, and isn't offered as something to open.
+                  if (failed?.kind === "invalid_strategy") {
+                    return (
+                      <li key={p.id}>
+                        <div className="try off">
+                          <span className="nm">
+                            <b>{p.name}</b>
+                            <span className="small muted">{p.detail}</span>
+                            <span className="small why">{failed.message}</span>
+                          </span>
+                          {chip}
+                        </div>
+                      </li>
+                    )
+                  }
                   return (
                     <li key={p.id}>
                       <Link href={href} className="try" onClick={() => start(p.stints)}>
@@ -106,13 +153,7 @@ export function RacePreview({ race }: { race: RaceSummary }) {
                           <b>{p.name}</b>
                           <span className="small muted">{p.detail}</span>
                         </span>
-                        <span className={`chip ${g > 0 ? "up" : g < 0 ? "down" : ""}`}>
-                          {r
-                            ? `P${r.final.sim_position} · ${placeChange(g)}`
-                            : sims[i + 1]?.error
-                              ? "Not allowed"
-                              : "…"}
-                        </span>
+                        {chip}
                       </Link>
                     </li>
                   )
