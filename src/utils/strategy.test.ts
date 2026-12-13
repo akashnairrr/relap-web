@@ -33,7 +33,7 @@ describe("strategy editing", () => {
   })
 
   it("keeps a pit stop inside its stint and before the next one ends", () => {
-    expect(setPitLap(twoStop, 0, -5)[0]?.end_lap).toBe(1)
+    expect(setPitLap(twoStop, 0, -5)[0]?.end_lap).toBe(2) // never lap 1
     expect(setPitLap(twoStop, 0, 99)[0]?.end_lap).toBe(35)
     expect(setPitLap(twoStop, 2, 40)).toBe(twoStop)
   })

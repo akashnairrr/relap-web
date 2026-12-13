@@ -41,6 +41,16 @@ describe("makePlans", () => {
     }
   })
 
+  it("never moves a stop onto lap 1", () => {
+    const early = [
+      { compound: "INTERMEDIATE", start_lap: 1, end_lap: 3 },
+      { compound: "SOFT", start_lap: 4, end_lap: 52 },
+    ]
+    for (const p of makePlans(early, 52, ["SOFT", "MEDIUM", "HARD", "INTERMEDIATE"])) {
+      expect(p.stints[0]?.end_lap).toBeGreaterThanOrEqual(2)
+    }
+  })
+
   it("never offers a plan on a single dry compound", () => {
     const twoStop = [
       { compound: "SOFT", start_lap: 1, end_lap: 15 },

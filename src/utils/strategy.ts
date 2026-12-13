@@ -22,7 +22,8 @@ export function setPitLap(stints: StintIn[], i: number, lap: number): StintIn[] 
   const cur = stints[i]
   const nextStint = stints[i + 1]
   if (!cur || !nextStint) return stints
-  const v = Math.max(cur.start_lap, Math.min(nextStint.end_lap - 1, Math.round(lap)))
+  // A stop can't be on lap 1: the API refuses it.
+  const v = Math.max(cur.start_lap, 2, Math.min(nextStint.end_lap - 1, Math.round(lap)))
   return stints.map((s, j) => {
     if (j === i) return { ...s, end_lap: v }
     if (j === i + 1) return { ...s, start_lap: v + 1 }
