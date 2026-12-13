@@ -103,7 +103,12 @@
     background-color: #56616e;
   }
   html,
+  /* The footer sits at the bottom of the window on short pages and after the content on long ones. Main and
+     the footer are placed by row so anything else Next adds to the body lands after them. */
   body {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100dvh;
     margin: 0;
     background: var(--bg);
     color: var(--text);
@@ -120,11 +125,15 @@
     text-decoration: none;
   }
   main {
+    grid-row: 1;
+    width: 100%;
     max-width: 1180px;
     margin: 0 auto;
     padding: 0 16px 64px;
   }
   .site-footer {
+    grid-row: 2;
+    width: 100%;
     max-width: 1180px;
     margin: 0 auto;
     padding: 0 16px 32px;
@@ -316,6 +325,76 @@
     border-color: #1f5f58;
   }
 
+  /* Footer links to the FAQ, privacy and terms: underlined so they read as links without colour, with room for a thumb. */
+  .footer-links ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 8px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+
+  /* FAQ, privacy and terms: one narrow column of reading text. */
+  .info-page {
+    max-width: 720px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .info-page a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .info-intro p {
+    margin: 0 0 8px;
+  }
+  .info-section {
+    margin-top: 28px;
+    scroll-margin-top: 72px;
+  }
+  .info-section h2 {
+    font-size: 24px;
+    margin: 0 0 8px;
+  }
+  .info-section p {
+    margin: 0 0 12px;
+  }
+  .info-section ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+  }
+  .info-section li {
+    margin: 8px 0;
+  }
+  .info-section li::marker {
+    color: var(--muted);
+  }
+  .info-toc {
+    margin-top: 16px;
+  }
+  .info-toc ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .info-toc li {
+    margin: 6px 0;
+  }
+  .info-foot {
+    margin-top: 32px;
+  }
+
   /* Changelog */
   .changelog {
     max-width: 720px;
@@ -457,11 +536,44 @@
     display: grid;
     gap: 16px;
   }
+  /* The note about which seasons are covered runs under both columns, just above the footer. */
+  .home-note {
+    margin: 0;
+  }
   @media (min-width: 960px) {
     .home {
       grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      /* The first row takes all the height the window has left, so the race list grows to the footer. */
+      grid-template-rows: 1fr auto;
       align-items: start;
       gap: 24px;
+    }
+    .home-note {
+      grid-column: 1 / -1;
+    }
+    /* Main fills its row of the body, and the home grid takes what's left under the header, so the space
+       reaches both columns. The header keeps its own height. */
+    main:has(> .home) {
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    /* The left column stretches too, and the race preview grows to meet the bottom of the race list. */
+    .stack.home-main {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+    }
+    .home-main > .preview {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    /* The extra height spreads evenly between the real race, the what-ifs and the button. */
+    .home-main .pv-body {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
   }
   .season-pick .select select {
@@ -625,7 +737,20 @@
     font-family: inherit;
     font-size: 15px;
     font-weight: 600;
-    margin: 4px 0 -4px;
+    margin: 0;
+  }
+  /* Inside the preview: the real race (facts and tyres), the what-ifs, then the button, each a group. */
+  .pv-body {
+    display: grid;
+    gap: 20px;
+  }
+  .pv-real {
+    display: grid;
+    gap: 12px;
+  }
+  .pv-tries {
+    display: grid;
+    gap: 10px;
   }
   .facts {
     display: grid;
@@ -715,9 +840,9 @@
     display: grid;
     gap: 6px;
   }
-  /* On wide screens the race list ends level with the left column and scrolls inside its box. Size
-     containment keeps the box from making the row taller; it still asks for at least 360px, so a short
-     left column never leaves a tiny list. */
+  /* On wide screens the race list fills the height the window has left above the note and footer, and scrolls
+     inside its box. It's never shorter than the left column. Size containment keeps the box from making the
+     row taller than that; it still asks for at least 360px, so a short window never leaves a tiny list. */
   @media (min-width: 960px) {
     .stack.home-side {
       display: flex;

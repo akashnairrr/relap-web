@@ -77,42 +77,44 @@ export function RacePreview({ race }: { race: RaceSummary }) {
         </div>
       ) : (
         <div className="pv-body reveal">
-          <dl className="facts">
-            <div>
-              <dt>Winner</dt>
-              <dd>
-                {winner ? (
-                  <>
-                    <span className="team-dot" style={{ background: teamColour(winner.team) }} aria-hidden="true" />
-                    {winner.name}
-                  </>
-                ) : (
-                  "…"
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>Laps</dt>
-              <dd>{detail?.total_laps ?? "…"}</dd>
-            </div>
-            <div>
-              <dt>Winner&apos;s stops</dt>
-              <dd>{winner ? winner.real_stints.length - 1 : "…"}</dd>
-            </div>
-            <div>
-              <dt>Safety cars</dt>
-              <dd>{real ? interruptionText(interruptions(real)) : sims[0]?.error ? "–" : <Line width="70%" />}</dd>
-            </div>
-          </dl>
+          <div className="pv-real">
+            <dl className="facts">
+              <div>
+                <dt>Winner</dt>
+                <dd>
+                  {winner ? (
+                    <>
+                      <span className="team-dot" style={{ background: teamColour(winner.team) }} aria-hidden="true" />
+                      {winner.name}
+                    </>
+                  ) : (
+                    "…"
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Laps</dt>
+                <dd>{detail?.total_laps ?? "…"}</dd>
+              </div>
+              <div>
+                <dt>Winner&apos;s stops</dt>
+                <dd>{winner ? winner.real_stints.length - 1 : "…"}</dd>
+              </div>
+              <div>
+                <dt>Safety cars</dt>
+                <dd>{real ? interruptionText(interruptions(real)) : sims[0]?.error ? "–" : <Line width="70%" />}</dd>
+              </div>
+            </dl>
 
-          {winner && detail ? (
-            <StintBar stints={winner.real_stints} totalLaps={detail.total_laps} label={`${winner.name}'s tyres`} />
-          ) : (
-            <div className="stintbar skeleton" aria-hidden="true" />
-          )}
+            {winner && detail ? (
+              <StintBar stints={winner.real_stints} totalLaps={detail.total_laps} label={`${winner.name}'s tyres`} />
+            ) : (
+              <div className="stintbar skeleton" aria-hidden="true" />
+            )}
+          </div>
 
           {tries.length > 0 && (
-            <>
+            <div className="pv-tries">
               <h3 className="pv-sub">What if {firstName} had…</h3>
               <ul className="tries">
                 {tries.map((p, i) => {
@@ -160,7 +162,7 @@ export function RacePreview({ race }: { race: RaceSummary }) {
                   )
                 })}
               </ul>
-            </>
+            </div>
           )}
 
           <Link href={href} transitionTypes={FORWARD} className="btn primary wide">
