@@ -6,13 +6,18 @@ import { Barlow, Barlow_Condensed } from "next/font/google"
 
 import { VersionChip } from "@/components/brand/VersionChip"
 import { Providers } from "@/contexts/Providers"
+import { baseOpenGraph, baseTwitter, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site"
 
 const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-body" })
 const display = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display" })
 
 export const metadata: Metadata = {
-  title: "ReLap",
-  description: "Pick a past race, change one call, and see how it would have played out.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { ...baseOpenGraph, title: SITE_TITLE, description: SITE_DESCRIPTION, url: "/" },
+  twitter: { ...baseTwitter, title: SITE_TITLE, description: SITE_DESCRIPTION },
 }
 
 export const viewport: Viewport = {
