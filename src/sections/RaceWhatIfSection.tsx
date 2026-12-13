@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useMemo, useState } from "react"
 
+import { DriverNotes } from "@/components/race/DriverNotes"
 import { DriverSelect } from "@/components/race/DriverSelect"
 import { PlanPicker } from "@/components/race/PlanPicker"
 import { RaceCentre } from "@/components/race/RaceCentre"
@@ -130,6 +131,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
         <div className="stack">
           <section className="panel" aria-labelledby="plan-h">
             <DriverSelect drivers={race.drivers} value={driver} totalLaps={race.total_laps} onChange={choose} />
+            {d && <DriverNotes driver={d} />}
             <h2 id="plan-h" className="section-title">
               Pick a plan
             </h2>

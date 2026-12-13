@@ -147,6 +147,8 @@ export interface components {
              * @default true
              */
             can_change: boolean;
+            /** Timing Note */
+            timing_note?: string | null;
         };
         /** EffectsOut */
         EffectsOut: {
@@ -408,6 +410,11 @@ export interface components {
             end_lap: number;
             /** Start Age */
             start_age?: number | null;
+            /**
+             * Estimated
+             * @default false
+             */
+            estimated: boolean;
         };
     };
     responses: never;
