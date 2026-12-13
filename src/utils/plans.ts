@@ -18,11 +18,18 @@ export function softest(compounds: string[]): string | undefined {
     .sort((a, b) => SOFT_ORDER.indexOf(a) - SOFT_ORDER.indexOf(b))[0]
 }
 
+const WET = ["INTERMEDIATE", "WET"]
+
+/** The API's rule: without wet tyres, a race needs at least two different dry compounds. */
+export function legal(stints: StintIn[]): boolean {
+  return stints.some((s) => WET.includes(s.compound)) || new Set(stints.map((s) => s.compound)).size >= 2
+}
+
 const key = (s: StintIn[]) => s.map((x) => `${x.compound}:${x.start_lap}-${x.end_lap}`).join("|")
 
 /**
  * Ready-made plans built from a driver's real strategy, so a casual fan can start without typing a lap.
- * Plans that come out the same as another one are dropped.
+ * Plans that come out the same as another one, or that break the two-compound rule, are dropped.
  */
 export function makePlans(realStints: StintIn[], laps: number, compounds: string[]): Plan[] {
   const real = realStints.map(toStintIn)
@@ -74,16 +81,23 @@ export function makePlans(realStints: StintIn[], laps: number, compounds: string
   }
 
   if (real.length > 2) {
-    plans.push({
-      id: "fewer",
-      name: "One stop fewer",
-      detail: "Skip the last stop",
-      stints: removeStop(real, real.length - 2),
-    })
+    // Skip the last stop, or the latest one that still leaves two compounds.
+    for (let i = real.length - 2; i >= 0; i--) {
+      const fewer = removeStop(real, i)
+      if (!legal(fewer)) continue
+      plans.push({
+        id: "fewer",
+        name: "One stop fewer",
+        detail: i === real.length - 2 ? "Skip the last stop" : `Skip stop ${i + 1}`,
+        stints: fewer,
+      })
+      break
+    }
   }
 
   const seen = new Set<string>()
   return plans.filter((p) => {
+    if (p.id !== "real" && !legal(p.stints)) return false
     const k = key(p.stints)
     if (seen.has(k)) return false
     seen.add(k)

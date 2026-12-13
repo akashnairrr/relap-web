@@ -24,9 +24,11 @@ describe("makePlans", () => {
       { compound: "SOFT", start_lap: 36, end_lap: 52 },
     ]
     const fewer = makePlans(twoStop, 52, ["SOFT", "MEDIUM", "HARD"]).find((p) => p.id === "fewer")
+    // Skipping the last stop would leave softs only, which the API refuses, so the first stop goes instead.
+    expect(fewer?.detail).toBe("Skip stop 1")
     expect(fewer?.stints).toEqual([
-      { compound: "SOFT", start_lap: 1, end_lap: 15 },
-      { compound: "SOFT", start_lap: 16, end_lap: 52 },
+      { compound: "MEDIUM", start_lap: 1, end_lap: 35 },
+      { compound: "SOFT", start_lap: 36, end_lap: 52 },
     ])
   })
 
@@ -36,6 +38,17 @@ describe("makePlans", () => {
         const next = p.stints[i + 1]
         if (next) expect(next.start_lap).toBe(s.end_lap + 1)
       })
+    }
+  })
+
+  it("never offers a plan on a single dry compound", () => {
+    const twoStop = [
+      { compound: "SOFT", start_lap: 1, end_lap: 15 },
+      { compound: "SOFT", start_lap: 16, end_lap: 35 },
+      { compound: "MEDIUM", start_lap: 36, end_lap: 52 },
+    ]
+    for (const p of makePlans(twoStop, 52, ["SOFT", "MEDIUM", "HARD"])) {
+      expect(new Set(p.stints.map((s) => s.compound)).size).toBeGreaterThanOrEqual(2)
     }
   })
 })
