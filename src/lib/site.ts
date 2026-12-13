@@ -30,6 +30,20 @@ export const baseOpenGraph = {
 /** Twitter card fields every page shares. A page that sets twitter spreads these in. */
 export const baseTwitter = { card: "summary_large_image", images: [shareImage] } satisfies Metadata["twitter"]
 
+// Who runs the site and how to reach them, shown on the privacy and terms pages. Fill these in before merging:
+// EU privacy law expects a privacy policy to name the person responsible and give a way to contact them.
+export const OPERATOR_NAME = "[your name]"
+export const CONTACT_EMAIL = "[contact email]"
+/** When the privacy policy and terms last changed. Update it with every change to either page. */
+export const LEGAL_UPDATED = "2026-12-13"
+
+/** The site-information pages, in the order the footer lists them. */
+export const INFO_PAGES = [
+  { href: "/faq", label: "FAQ" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+] as const
+
 export const racePath = (season: number, round: number) => `/race/${season}/${round}`
 
 /** "Abu Dhabi Grand Prix 2021 what-if" for a race page's title. */
@@ -41,11 +55,14 @@ export const raceDescription = (race: Pick<RaceSummary, "event_name" | "season">
   `Change the pit stops and tyres of the ${race.season} ${race.event_name} and see how it would have finished, ` +
   "lap by lap. An unofficial fan project."
 
-/** The pages to list in sitemap.xml: home, the changelog and every race that's ready to open. */
+/** The pages to list in sitemap.xml: home, the changelog, the FAQ, privacy and terms, and every race that's ready to open. */
 export function sitemapEntries(races: RaceSummary[]): MetadataRoute.Sitemap {
   return [
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/changelog`, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${SITE_URL}/faq`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
     ...races
       .filter((r) => r.status === "ready")
       .map((r) => ({
@@ -78,6 +95,19 @@ export function homeJsonLd() {
       offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
     },
   ]
+}
+
+/** Structured data for the FAQ page, so search engines can show the questions and answers. */
+export function faqJsonLd(items: { question: string; answer: string[] }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer.join(" ") },
+    })),
+  }
 }
 
 /** JSON for a <script type="application/ld+json">, with "<" escaped so text can't close the tag. */
