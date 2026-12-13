@@ -1,5 +1,6 @@
 import "./globals.css"
 
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter"
 import type { Metadata, Viewport } from "next"
 import { Barlow, Barlow_Condensed } from "next/font/google"
 
@@ -22,9 +23,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${body.variable} ${display.variable}`}>
       <body>
-        <Providers>
-          <main>{children}</main>
-        </Providers>
+        {/* Material UI's styles go in their own CSS layer, below globals.css, so the hand-written look wins. */}
+        <AppRouterCacheProvider options={{ key: "mui", enableCssLayer: true }}>
+          <Providers>
+            <main>{children}</main>
+          </Providers>
+        </AppRouterCacheProvider>
       </body>
     </html>
   )

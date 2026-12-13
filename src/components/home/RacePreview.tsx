@@ -1,5 +1,6 @@
 "use client"
 
+import Paper from "@mui/material/Paper"
 import Link from "next/link"
 import { useMemo } from "react"
 
@@ -45,7 +46,7 @@ export function RacePreview({ race }: { race: RaceSummary }) {
   const firstName = winner?.name.split(" ")[0] ?? "the winner"
 
   return (
-    <section className="preview" aria-labelledby="pv-h">
+    <Paper component="section" className="preview" aria-labelledby="pv-h">
       <p className="pv-k">
         {[`Round ${race.round}`, race.location, shortDate(race.race_date)].filter(Boolean).join(" · ")}
       </p>
@@ -125,6 +126,6 @@ export function RacePreview({ race }: { race: RaceSummary }) {
           </Link>
         </>
       )}
-    </section>
+    </Paper>
   )
 }

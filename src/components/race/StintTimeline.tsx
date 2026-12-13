@@ -1,5 +1,6 @@
 "use client"
 
+import ButtonBase from "@mui/material/ButtonBase"
 import { useRef, useState } from "react"
 
 import type { StintIn } from "@/types/relap"
@@ -112,7 +113,7 @@ export function StintTimeline(props: Props) {
           const stop = i + 1
           const r = range(stop)
           return (
-            <button
+            <ButtonBase
               key={`h${i}`}
               type="button"
               role="slider"
@@ -140,7 +141,7 @@ export function StintTimeline(props: Props) {
               onPointerCancel={() => (dragging.current = null)}
             >
               <i />
-            </button>
+            </ButtonBase>
           )
         })}
       </div>
@@ -152,19 +153,19 @@ export function StintTimeline(props: Props) {
 
       <div className="sheet">
         <div className="seg" role="group" aria-label="What to edit">
-          <button type="button" aria-pressed={cur === 0} onClick={() => setSel(0)}>
+          <ButtonBase type="button" aria-pressed={cur === 0} onClick={() => setSel(0)}>
             Start
-          </button>
+          </ButtonBase>
           {stints.slice(0, -1).map((_, i) => (
-            <button key={i} type="button" aria-pressed={cur === i + 1} onClick={() => setSel(i + 1)}>
+            <ButtonBase key={i} type="button" aria-pressed={cur === i + 1} onClick={() => setSel(i + 1)}>
               Stop {i + 1}
-            </button>
+            </ButtonBase>
           ))}
         </div>
 
         {cur > 0 && pitLap !== undefined && (
           <div className="stepper">
-            <button
+            <ButtonBase
               type="button"
               aria-label={`Pit stop ${cur} one lap earlier`}
               disabled={pitLap <= lo}
@@ -174,12 +175,12 @@ export function StintTimeline(props: Props) {
               }}
             >
               −
-            </button>
+            </ButtonBase>
             <div className="v" aria-live="polite">
               <div className="num">{pitLap}</div>
               <div className="small muted">pit lap</div>
             </div>
-            <button
+            <ButtonBase
               type="button"
               aria-label={`Pit stop ${cur} one lap later`}
               disabled={pitLap >= hi}
@@ -189,7 +190,7 @@ export function StintTimeline(props: Props) {
               }}
             >
               +
-            </button>
+            </ButtonBase>
           </div>
         )}
 
@@ -198,7 +199,7 @@ export function StintTimeline(props: Props) {
         </div>
         <div className="tyres" role="group" aria-labelledby="tyre-pick">
           {compounds.map((c) => (
-            <button
+            <ButtonBase
               key={c}
               type="button"
               className={`tyre-${c}`}
@@ -216,7 +217,7 @@ export function StintTimeline(props: Props) {
               ) : (
                 !compoundsRun.includes(c) && <small>from other cars</small>
               )}
-            </button>
+            </ButtonBase>
           ))}
         </div>
         {needsTwo && kinds < 2 && (
@@ -224,7 +225,7 @@ export function StintTimeline(props: Props) {
         )}
 
         <div className="actions">
-          <button
+          <ButtonBase
             type="button"
             className="btn"
             disabled={stints.length >= MAX_STINTS}
@@ -237,8 +238,8 @@ export function StintTimeline(props: Props) {
             }}
           >
             Add stop
-          </button>
-          <button
+          </ButtonBase>
+          <ButtonBase
             type="button"
             className="btn"
             disabled={cur === 0}
@@ -249,13 +250,13 @@ export function StintTimeline(props: Props) {
             }}
           >
             Remove stop
-          </button>
-          <button type="button" className="btn" disabled={!props.canUndo} onClick={props.onUndo}>
+          </ButtonBase>
+          <ButtonBase type="button" className="btn" disabled={!props.canUndo} onClick={props.onUndo}>
             Undo
-          </button>
-          <button type="button" className="btn" disabled={!props.changed} onClick={props.onReset}>
+          </ButtonBase>
+          <ButtonBase type="button" className="btn" disabled={!props.changed} onClick={props.onReset}>
             Reset
-          </button>
+          </ButtonBase>
         </div>
       </div>
     </div>

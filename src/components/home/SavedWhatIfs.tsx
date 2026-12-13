@@ -1,5 +1,6 @@
 "use client"
 
+import Paper from "@mui/material/Paper"
 import Link from "next/link"
 import { useMemo } from "react"
 
@@ -22,7 +23,7 @@ export function SavedWhatIfs() {
   if (recent.length === 0) return null
 
   return (
-    <section className="panel" aria-labelledby="saved-h">
+    <Paper component="section" className="panel" aria-labelledby="saved-h">
       <h2 id="saved-h" className="section-title">
         Pick up where you left off
       </h2>
@@ -49,6 +50,6 @@ export function SavedWhatIfs() {
           )
         })}
       </ul>
-    </section>
+    </Paper>
   )
 }

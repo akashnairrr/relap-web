@@ -1,5 +1,8 @@
 "use client"
 
+import ButtonBase from "@mui/material/ButtonBase"
+import Paper from "@mui/material/Paper"
+import AppBar from "@mui/material/AppBar"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 
@@ -79,11 +82,11 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
   if (!race) {
     return (
       <>
-        <header className="appbar">
+        <AppBar component="header" position="sticky" elevation={0} className="appbar">
           <Link href="/" className="barbtn">
             ‹ Races
           </Link>
-        </header>
+        </AppBar>
         {raceQuery.error ? <p className="error">{raceQuery.error.message}</p> : <p className="muted">Loading race…</p>}
       </>
     )
@@ -96,7 +99,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
 
   return (
     <>
-      <header className="appbar">
+      <AppBar component="header" position="sticky" elevation={0} className="appbar">
         <Link href="/" className="barbtn" aria-label="Back to races">
           ‹ Races
         </Link>
@@ -106,7 +109,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
             {d?.name ?? "…"} · {race.total_laps} laps
           </small>
         </div>
-        <button
+        <ButtonBase
           type="button"
           className="barbtn"
           disabled={!result || isSaved}
@@ -124,12 +127,12 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
           }
         >
           {isSaved ? "Saved" : "Save"}
-        </button>
-      </header>
+        </ButtonBase>
+      </AppBar>
 
       <div className="whatif">
         <div className="stack">
-          <section className="panel" aria-labelledby="plan-h">
+          <Paper component="section" className="panel" aria-labelledby="plan-h">
             <DriverSelect drivers={race.drivers} value={driver} totalLaps={race.total_laps} onChange={choose} />
             {d && <DriverNotes driver={d} />}
             <h2 id="plan-h" className="section-title">
@@ -155,7 +158,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
                 <div className="saved-list">
                   {savedList.map((s) => (
                     <span key={s.id} className="saved-item">
-                      <button
+                      <ButtonBase
                         type="button"
                         onClick={() => {
                           store.set(key, s.driver, s.stints)
@@ -164,22 +167,22 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
                       >
                         {s.driverName.split(" ").at(-1)} · P{s.simPosition}
                         <span className="muted"> (real P{s.realPosition})</span>
-                      </button>
-                      <button
+                      </ButtonBase>
+                      <ButtonBase
                         type="button"
                         aria-label={`Remove saved what-if for ${s.driverName}`}
                         onClick={() => removeSaved(key, s.id)}
                       >
                         ✕
-                      </button>
+                      </ButtonBase>
                     </span>
                   ))}
                 </div>
               </>
             )}
-          </section>
+          </Paper>
 
-          <section className="panel" aria-labelledby="tune-h">
+          <Paper component="section" className="panel" aria-labelledby="tune-h">
             <h2 id="tune-h" className="section-title">
               Fine-tune
             </h2>
@@ -228,7 +231,7 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
               {Math.round(race.model.sc_pit_factor * 100)}% of that under a safety car. Passing needs about{" "}
               {race.model.overtake_threshold.toFixed(1)} s a lap of extra pace.
             </p>
-          </section>
+          </Paper>
         </div>
 
         <div className="side">
@@ -240,9 +243,9 @@ export function RaceWhatIfSection({ season, round }: { season: number; round: nu
               scFactor={race.model.sc_pit_factor}
             />
           ) : (
-            <section className="panel">
+            <Paper component="section" className="panel">
               <p className="muted">{sim.error ? "Change the strategy to see the race." : "Loading the race…"}</p>
-            </section>
+            </Paper>
           )}
         </div>
       </div>

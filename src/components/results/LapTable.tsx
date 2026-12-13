@@ -1,3 +1,8 @@
+import Table from "@mui/material/Table"
+import TableBody from "@mui/material/TableBody"
+import TableCell from "@mui/material/TableCell"
+import TableHead from "@mui/material/TableHead"
+import TableRow from "@mui/material/TableRow"
 import type { SimResult } from "@/types/relap"
 import { titleCase } from "@/utils/compounds"
 
@@ -12,51 +17,51 @@ const tyre = (c: string | null, age: number | null) => (c ? `${titleCase(c).char
 export function LapTable({ result }: { result: SimResult }) {
   return (
     <div className="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Lap</th>
-            <th className="l">Track</th>
-            <th>Tyre real</th>
-            <th>Tyre what-if</th>
-            <th>Real</th>
-            <th>What-if</th>
-            <th>Diff</th>
-            <th>Pos real</th>
-            <th>Pos what-if</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell>Lap</TableCell>
+            <TableCell className="l">Track</TableCell>
+            <TableCell>Tyre real</TableCell>
+            <TableCell>Tyre what-if</TableCell>
+            <TableCell>Real</TableCell>
+            <TableCell>What-if</TableCell>
+            <TableCell>Diff</TableCell>
+            <TableCell>Pos real</TableCell>
+            <TableCell>Pos what-if</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {result.laps.map((r) => {
             const pit = r.real_pit || r.sim_pit
             const neutral = r.status === "sc" || r.status === "vsc" || r.status === "red"
             return (
-              <tr key={r.lap} className={`${pit ? "pit" : ""} ${neutral ? "sc" : ""}`}>
-                <td>{r.lap}</td>
-                <td className="l">
+              <TableRow key={r.lap} className={`${pit ? "pit" : ""} ${neutral ? "sc" : ""}`}>
+                <TableCell>{r.lap}</TableCell>
+                <TableCell className="l">
                   {neutral ? r.status.toUpperCase() : ""}
                   {r.held_by ? ` behind ${r.held_by}` : ""}
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
                   {tyre(r.real_compound, r.real_tyre_age)}
                   {r.real_pit ? ` (${r.real_pit})` : ""}
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
                   {tyre(r.sim_compound, r.sim_tyre_age)}
                   {r.sim_pit ? ` (${r.sim_pit})` : ""}
-                </td>
-                <td>{fmt(r.real_lap_time)}</td>
-                <td>{fmt(r.sim_lap_time)}</td>
-                <td className={r.diff < -0.0005 ? "up" : r.diff > 0.0005 ? "down" : ""}>
+                </TableCell>
+                <TableCell>{fmt(r.real_lap_time)}</TableCell>
+                <TableCell>{fmt(r.sim_lap_time)}</TableCell>
+                <TableCell className={r.diff < -0.0005 ? "up" : r.diff > 0.0005 ? "down" : ""}>
                   {Math.abs(r.diff) < 0.0005 ? "–" : `${r.diff > 0 ? "+" : ""}${r.diff.toFixed(3)}`}
-                </td>
-                <td>{r.real_position ?? "–"}</td>
-                <td>{r.sim_position ?? "–"}</td>
-              </tr>
+                </TableCell>
+                <TableCell>{r.real_position ?? "–"}</TableCell>
+                <TableCell>{r.sim_position ?? "–"}</TableCell>
+              </TableRow>
             )
           })}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }

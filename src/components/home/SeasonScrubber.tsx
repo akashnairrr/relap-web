@@ -1,10 +1,12 @@
 "use client"
 
+import ButtonBase from "@mui/material/ButtonBase"
+import InputBase from "@mui/material/InputBase"
 import type { RaceSummary } from "@/types/relap"
 import { isReady, UNAVAILABLE } from "@/utils/raceStatus"
 
 /**
- * Slide through a season's races. It's a native range input underneath, so arrow keys, Home/End and screen
+ * Slide through a season's races. It's a native range input (in Material UI's InputBase) underneath, so arrow keys, Home/End and screen
  * readers work as they would on any slider; the dots behind it show which races are ready.
  */
 export function SeasonScrubber({
@@ -29,7 +31,7 @@ export function SeasonScrubber({
           Round {current.round} of {end?.round ?? races.length}
         </span>
         <span className="scrub-steps">
-          <button
+          <ButtonBase
             type="button"
             className="step"
             aria-label="Previous race"
@@ -37,8 +39,8 @@ export function SeasonScrubber({
             onClick={() => onChange(index - 1)}
           >
             ‹
-          </button>
-          <button
+          </ButtonBase>
+          <ButtonBase
             type="button"
             className="step"
             aria-label="Next race"
@@ -46,7 +48,7 @@ export function SeasonScrubber({
             onClick={() => onChange(index + 1)}
           >
             ›
-          </button>
+          </ButtonBase>
         </span>
       </div>
       <div className="scrub-track">
@@ -60,15 +62,19 @@ export function SeasonScrubber({
           ))}
           <span className="scrub-fill" style={{ width: `${(index / last) * 100}%` }} />
         </div>
-        <input
+        <InputBase
           type="range"
-          className="scrub-range"
-          min={0}
-          max={last}
-          step={1}
           value={index}
-          aria-labelledby="scrub-label"
-          aria-valuetext={`Round ${current.round}, ${current.event_name}${current.status === "ready" ? "" : `, ${UNAVAILABLE[current.status].label.toLowerCase()}`}`}
+          slotProps={{
+            input: {
+              className: "scrub-range",
+              min: 0,
+              max: last,
+              step: 1,
+              "aria-labelledby": "scrub-label",
+              "aria-valuetext": `Round ${current.round}, ${current.event_name}${current.status === "ready" ? "" : `, ${UNAVAILABLE[current.status].label.toLowerCase()}`}`,
+            },
+          }}
           onChange={(e) => onChange(Number(e.target.value))}
         />
       </div>

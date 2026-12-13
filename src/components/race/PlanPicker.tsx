@@ -1,3 +1,4 @@
+import ButtonBase from "@mui/material/ButtonBase"
 import type { SimResult } from "@/types/relap"
 import { placeChange } from "@/utils/format"
 import type { Plan } from "@/utils/plans"
@@ -28,7 +29,7 @@ export function PlanPicker({
         const r = pv?.data
         const g = r ? r.final.real_position - r.final.sim_position : 0
         return (
-          <button
+          <ButtonBase
             key={p.id}
             type="button"
             className="plan"
@@ -50,7 +51,7 @@ export function PlanPicker({
               {r ? ` · finish P${r.final.sim_position}` : ""}
             </span>
             <StintBar stints={p.stints} totalLaps={totalLaps} label={p.name} />
-          </button>
+          </ButtonBase>
         )
       })}
     </div>

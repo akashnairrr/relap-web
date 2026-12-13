@@ -1,5 +1,10 @@
 "use client"
 
+import ButtonBase from "@mui/material/ButtonBase"
+import Paper from "@mui/material/Paper"
+import AppBar from "@mui/material/AppBar"
+import InputBase from "@mui/material/InputBase"
+import NativeSelect from "@mui/material/NativeSelect"
 import Link from "next/link"
 import { useState } from "react"
 
@@ -12,6 +17,9 @@ import { raceKey, useSavedStore } from "@/stores/savedStore"
 import type { RaceSummary } from "@/types/relap"
 import { shortDate } from "@/utils/format"
 import { isReady, UNAVAILABLE } from "@/utils/raceStatus"
+
+/** The arrow comes from the .select styles, so Material UI draws none. */
+const NoIcon = () => null
 
 /**
  * Home: slide through a season to preview a race and start a what-if in one tap, pick up a saved one, or use
@@ -46,7 +54,7 @@ export function HomeSection() {
 
   return (
     <>
-      <header className="appbar">
+      <AppBar component="header" position="sticky" elevation={0} className="appbar">
         <Link href="/" aria-label="ReLap home">
           <Wordmark />
         </Link>
@@ -54,8 +62,10 @@ export function HomeSection() {
         <label className="season-pick">
           <span className="vh">Season</span>
           <span className="select">
-            <select
+            <NativeSelect
               value={season ?? ""}
+              input={<InputBase />}
+              IconComponent={NoIcon}
               onChange={(e) => {
                 setPicked(Number(e.target.value))
                 setQuery("")
@@ -66,10 +76,10 @@ export function HomeSection() {
                   {s}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </span>
         </label>
-      </header>
+      </AppBar>
 
       <div className="home">
         <div className="stack">
@@ -93,7 +103,7 @@ export function HomeSection() {
           <SavedWhatIfs />
 
           {races && races.length > 0 && (
-            <section className="panel" aria-labelledby="all-h">
+            <Paper component="section" className="panel" aria-labelledby="all-h">
               <div className="listhead">
                 <h2 id="all-h" className="section-title" style={{ margin: 0 }}>
                   {`All ${season} races`}
@@ -105,7 +115,7 @@ export function HomeSection() {
               {list.length > 4 && (
                 <label className="field" style={{ marginBottom: 10 }}>
                   <span className="vh">Find a race</span>
-                  <input
+                  <InputBase
                     type="search"
                     value={query}
                     placeholder="Find a race by name or place"
@@ -126,7 +136,7 @@ export function HomeSection() {
                   />
                 ))}
               </ul>
-            </section>
+            </Paper>
           )}
 
           {seasons?.note && <p className="note">{seasons.note}</p>}
@@ -176,9 +186,9 @@ function RaceRow({
           {body}
         </Link>
       ) : (
-        <button type="button" className={`race-row off ${current ? "on" : ""}`} onClick={onPreview}>
+        <ButtonBase type="button" className={`race-row off ${current ? "on" : ""}`} onClick={onPreview}>
           {body}
-        </button>
+        </ButtonBase>
       )}
     </li>
   )

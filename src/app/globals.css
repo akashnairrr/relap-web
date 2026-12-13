@@ -1,3 +1,6 @@
+/* Layer order as before (theme, utilities, then the hand-written base), with Material UI's own styles just below base so the look below wins. */
+@layer theme, utilities, mui, base;
+
 /* Tailwind's theme and utilities, without its preflight reset, so the hand-written CSS below sets the look. */
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
@@ -16,6 +19,21 @@
 }
 
 @layer base {
+  /* Material UI parts start from the browser's own defaults, as the plain elements they replaced did,
+     so every rule below styles them exactly as before. Later rules here and any class rule win over this. */
+  :where(
+    .MuiButtonBase-root,
+    .MuiInputBase-root,
+    .MuiInputBase-input,
+    .MuiPaper-root,
+    .MuiTable-root,
+    .MuiTableHead-root,
+    .MuiTableBody-root,
+    .MuiTableRow-root,
+    .MuiTableCell-root
+  ) {
+    all: revert;
+  }
   :root {
     color-scheme: dark;
     --bg: #0e1116;

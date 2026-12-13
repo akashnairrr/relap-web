@@ -1,5 +1,7 @@
 "use client"
 
+import ButtonBase from "@mui/material/ButtonBase"
+import Paper from "@mui/material/Paper"
 import { useMemo, useRef, useState } from "react"
 
 import { GapChart } from "@/components/charts/GapChart"
@@ -40,7 +42,7 @@ export function RaceCentre({
   }
 
   return (
-    <section className="panel" aria-labelledby="race-h">
+    <Paper component="section" className="panel" aria-labelledby="race-h">
       <h2 id="race-h" className="section-title">
         The race
       </h2>
@@ -62,7 +64,7 @@ export function RaceCentre({
 
       <div className="tabs" role="tablist" aria-label="Race views">
         {TABS.map((t, i) => (
-          <button
+          <ButtonBase
             key={t}
             ref={(el) => {
               refs.current[i] = el
@@ -79,7 +81,7 @@ export function RaceCentre({
             }}
           >
             {t}
-          </button>
+          </ButtonBase>
         ))}
       </div>
 
@@ -87,12 +89,12 @@ export function RaceCentre({
         {tab === 0 && (
           <>
             <div className="seg" role="group" aria-label="Which moments">
-              <button type="button" aria-pressed={!keyOnly} onClick={() => setKeyOnly(false)}>
+              <ButtonBase type="button" aria-pressed={!keyOnly} onClick={() => setKeyOnly(false)}>
                 All moments
-              </button>
-              <button type="button" aria-pressed={keyOnly} onClick={() => setKeyOnly(true)}>
+              </ButtonBase>
+              <ButtonBase type="button" aria-pressed={keyOnly} onClick={() => setKeyOnly(true)}>
                 Key moments
-              </button>
+              </ButtonBase>
             </div>
             {shown.length === 0 && (
               <p className="small muted">No key moments yet. Change the plan and they show up here.</p>
@@ -101,7 +103,7 @@ export function RaceCentre({
               const id = story.indexOf(m)
               const isOpen = open.has(id)
               return (
-                <button
+                <ButtonBase
                   key={`${m.lap}-${m.title}-${i}`}
                   type="button"
                   className={`moment ${m.key ? "key" : ""}`}
@@ -130,7 +132,7 @@ export function RaceCentre({
                     </b>
                     {m.why}
                   </span>
-                </button>
+                </ButtonBase>
               )
             })}
             <p className="small muted" style={{ marginTop: 12 }}>
@@ -188,6 +190,6 @@ export function RaceCentre({
           ))}
         </ul>
       </details>
-    </section>
+    </Paper>
   )
 }
