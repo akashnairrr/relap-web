@@ -103,7 +103,12 @@
     background-color: #56616e;
   }
   html,
+  /* The footer sits at the bottom of the window on short pages and after the content on long ones. Main and
+     the footer are placed by row so anything else Next adds to the body lands after them. */
   body {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100dvh;
     margin: 0;
     background: var(--bg);
     color: var(--text);
@@ -120,11 +125,15 @@
     text-decoration: none;
   }
   main {
+    grid-row: 1;
+    width: 100%;
     max-width: 1180px;
     margin: 0 auto;
     padding: 0 16px 64px;
   }
   .site-footer {
+    grid-row: 2;
+    width: 100%;
     max-width: 1180px;
     margin: 0 auto;
     padding: 0 16px 32px;
@@ -527,11 +536,24 @@
     display: grid;
     gap: 16px;
   }
+  /* The note about which seasons are covered runs under both columns, just above the footer. */
+  .home-note {
+    margin: 0;
+  }
   @media (min-width: 960px) {
     .home {
       grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      /* The first row takes all the height the window has left, so the race list grows to the footer. */
+      grid-template-rows: 1fr auto;
       align-items: start;
       gap: 24px;
+    }
+    .home-note {
+      grid-column: 1 / -1;
+    }
+    /* Main fills its row of the body, and the home grid fills main, so the space reaches the race list. */
+    main:has(> .home) {
+      display: grid;
     }
   }
   .season-pick .select select {
@@ -785,9 +807,9 @@
     display: grid;
     gap: 6px;
   }
-  /* On wide screens the race list ends level with the left column and scrolls inside its box. Size
-     containment keeps the box from making the row taller; it still asks for at least 360px, so a short
-     left column never leaves a tiny list. */
+  /* On wide screens the race list fills the height the window has left above the note and footer, and scrolls
+     inside its box. It's never shorter than the left column. Size containment keeps the box from making the
+     row taller than that; it still asks for at least 360px, so a short window never leaves a tiny list. */
   @media (min-width: 960px) {
     .stack.home-side {
       display: flex;

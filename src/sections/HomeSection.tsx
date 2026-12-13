@@ -167,9 +167,9 @@ export function HomeSection() {
                 </div>
               </Paper>
             )}
-
-            {seasons?.note && <p className="note">{seasons.note}</p>}
           </div>
+
+          {seasons?.note && <p className="note home-note">{seasons.note}</p>}
         </div>
       </PageTransition>
     </>
