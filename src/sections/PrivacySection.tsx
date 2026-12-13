@@ -97,10 +97,6 @@ export function PrivacySection() {
           identifies you, so in most cases there will be nothing to hand over or delete beyond the hosts&apos;
           short-lived logs.
         </p>
-        <p>
-          You can also complain to a data protection authority, such as the one where you live. In Spain that&apos;s the
-          Agencia Española de Protección de Datos (AEPD).
-        </p>
       </InfoSection>
 
       <InfoSection id="changes" title="Changes to this policy">
