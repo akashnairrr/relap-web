@@ -32,8 +32,8 @@ export const baseTwitter = { card: "summary_large_image", images: [shareImage] }
 
 // Who runs the site and how to reach them, shown on the privacy and terms pages. Fill these in before merging:
 // EU privacy law expects a privacy policy to name the person responsible and give a way to contact them.
-export const OPERATOR_NAME = "[your name]"
-export const CONTACT_EMAIL = "[contact email]"
+export const OPERATOR_NAME = "Akash Nair"
+export const CONTACT_EMAIL = "akxshn@gmail.com"
 /** When the privacy policy and terms last changed. Update it with every change to either page. */
 export const LEGAL_UPDATED = "2026-12-13"
 
