@@ -51,12 +51,11 @@ export function useSimulation(season: number, round: number, driver: string, sti
     queryKey: simKey(season, round, driver, stints),
     enabled: driver !== "" && stints.length > 0,
     placeholderData: keepPreviousData,
-    retry: false,
     queryFn: async () =>
       unwrap(
         await api.POST("/api/races/{season}/{rnd}/simulate", {
           params: { path: { season, rnd: round } },
-          body: { driver, stints },
+          body: { driver, stints, rivals_react: true },
         })
       ),
   })
@@ -69,12 +68,11 @@ export function useSimulations(season: number, round: number, driver: string, st
     queries: strategies.map((stints) => ({
       queryKey: simKey(season, round, driver, stints),
       enabled: driver !== "",
-      retry: false,
       queryFn: async () =>
         unwrap(
           await api.POST("/api/races/{season}/{rnd}/simulate", {
             params: { path: { season, rnd: round } },
-            body: { driver, stints },
+            body: { driver, stints, rivals_react: true },
           })
         ),
     })),

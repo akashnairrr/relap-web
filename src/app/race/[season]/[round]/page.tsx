@@ -1,10 +1,14 @@
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 
 import { findRace } from "@/lib/serverApi"
 import { baseOpenGraph, baseTwitter, raceDescription, racePath, raceTitle } from "@/lib/site"
 import { RaceWhatIfSection } from "@/sections/RaceWhatIfSection"
 
 type Params = { params: Promise<{ season: string; round: string }> }
+
+/** A season or round that isn't a whole number can't be a race: such an address goes to the not-found page. */
+const asNumber = (value: string) => (/^\d{1,4}$/.test(value) ? Number(value) : null)
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { season, round } = await params
@@ -24,5 +28,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function RacePage({ params }: Params) {
   const { season, round } = await params
-  return <RaceWhatIfSection key={`${season}-${round}`} season={Number(season)} round={Number(round)} />
+  const s = asNumber(season)
+  const r = asNumber(round)
+  if (s === null || r === null || r < 1) notFound()
+  return <RaceWhatIfSection key={`${s}-${r}`} season={s} round={r} />
 }

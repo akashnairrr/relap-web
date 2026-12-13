@@ -9,6 +9,9 @@ import Link from "next/link"
 import { useState } from "react"
 
 import { Wordmark } from "@/components/brand/Wordmark"
+import { ErrorNotice } from "@/components/feedback/ErrorNotice"
+import { LoadingNote } from "@/components/feedback/LoadingNote"
+import { Block, RaceListSkeleton, RacePreviewSkeleton, ScrubberSkeleton } from "@/components/feedback/Skeletons"
 import { RacePreview } from "@/components/home/RacePreview"
 import { SavedWhatIfs } from "@/components/home/SavedWhatIfs"
 import { SeasonScrubber } from "@/components/home/SeasonScrubber"
@@ -50,7 +53,10 @@ export function HomeSection() {
     (r) => !q || [r.event_name, r.location, r.country].some((x) => x?.toLowerCase().includes(q))
   )
   const ready = list.filter(isReady).length
-  const error = seasonsQuery.error ?? racesQuery.error
+  // Seasons load first; once they fail, the races can't load either, so retrying means retrying the seasons.
+  const failed = seasonsQuery.error ? seasonsQuery : racesQuery.error ? racesQuery : null
+  const error = failed?.error ?? null
+  const loading = !races && !error
 
   return (
     <>
@@ -59,26 +65,34 @@ export function HomeSection() {
           <Wordmark />
         </Link>
         <span style={{ flex: 1 }} />
-        <label className="season-pick">
-          <span className="vh">Season</span>
-          <span className="select">
-            <NativeSelect
-              value={season ?? ""}
-              input={<InputBase />}
-              IconComponent={NoIcon}
-              onChange={(e) => {
-                setPicked(Number(e.target.value))
-                setQuery("")
-              }}
-            >
-              {options.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </NativeSelect>
-          </span>
-        </label>
+        {seasons ? (
+          <label className="season-pick">
+            <span className="vh">Season</span>
+            <span className="select">
+              <NativeSelect
+                value={season ?? ""}
+                input={<InputBase />}
+                IconComponent={NoIcon}
+                onChange={(e) => {
+                  setPicked(Number(e.target.value))
+                  setQuery("")
+                }}
+              >
+                {options.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </NativeSelect>
+            </span>
+          </label>
+        ) : (
+          !seasonsQuery.error && (
+            <span className="season-pick" aria-hidden="true">
+              <Block width={92} height={40} />
+            </span>
+          )
+        )}
       </AppBar>
 
       <div className="home">
@@ -88,11 +102,18 @@ export function HomeSection() {
             <p className="muted" style={{ margin: 0 }}>
               Slide through the season, then try a different pit call for the winner or anyone else.
             </p>
-            {races && <SeasonScrubber races={list} index={index} onChange={select} />}
+            {races
+              ? races.length > 0 && <SeasonScrubber races={list} index={index} onChange={select} />
+              : loading && <ScrubberSkeleton />}
           </section>
 
-          {error && <p className="error">Couldn&apos;t reach the simulator: {error.message}</p>}
-          {!races && !error && <div className="preview skeleton" aria-label="Loading races" />}
+          {failed && <ErrorNotice error={error} onRetry={() => void failed.refetch()} retrying={failed.isFetching} />}
+          {loading && (
+            <>
+              <RacePreviewSkeleton />
+              <LoadingNote loading />
+            </>
+          )}
           {races && races.length === 0 && (
             <p className="muted">No races listed for this season yet. They appear once the data step has run for it.</p>
           )}
@@ -101,6 +122,8 @@ export function HomeSection() {
 
         <div className="stack home-side">
           <SavedWhatIfs />
+
+          {loading && <RaceListSkeleton />}
 
           {races && races.length > 0 && (
             <Paper component="section" className="panel all-races" aria-labelledby="all-h">
