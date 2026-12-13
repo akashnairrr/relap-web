@@ -1,4 +1,4 @@
-# ReLap: website (private)
+# ReLap: website
 
 Next.js site for ReLap, the F1 strategy what-if simulator. It talks to the FastAPI backend in `relap-api`: the browser calls `/api/...` on this site and Next forwards it to the backend.
 
