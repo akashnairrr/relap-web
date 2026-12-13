@@ -27,6 +27,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppRouterCacheProvider options={{ key: "mui", enableCssLayer: true }}>
           <Providers>
             <main>{children}</main>
+            <footer className="site-footer">
+              ReLap is an unofficial fan project and is not associated with the Formula 1 companies. Race data via
+              FastF1.
+            </footer>
           </Providers>
         </AppRouterCacheProvider>
       </body>
